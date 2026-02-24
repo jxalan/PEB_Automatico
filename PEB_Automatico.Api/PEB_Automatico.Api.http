@@ -1,0 +1,6 @@
+@PEB_Automatico.Api_HostAddress = http://localhost:5148
+
+GET {{PEB_Automatico.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
