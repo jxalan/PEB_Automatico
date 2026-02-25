@@ -61,15 +61,14 @@
 
         <!-- MVVM -->
         <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+
+        <!-- JSON -->
+        <PackageReference Include="System.Text.Json" Version="8.0.5" />
     </ItemGroup>
     
     <ItemGroup>
         <Resource Include="Resources\Icons\RibbonIcon16.png" />
         <Resource Include="Resources\Icons\RibbonIcon32.png" />
-    </ItemGroup>
-
-    <ItemGroup>
-        <Folder Include="Models" />
     </ItemGroup>
 
     <ItemGroup>

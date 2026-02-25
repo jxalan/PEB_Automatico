@@ -1,20 +1,20 @@
 # ??? PEB_Automatico
-### Generador Automático de Plan de Ejecución BIM — ISO 19650-2
+### Generador AutomÃ¡tico de Plan de EjecuciÃ³n BIM â€” ISO 19650-2
 
-> Convierte un EIR (Exchange Information Requirements) en texto libre en un PEB/BEP completo, estructurado y listo para auditoría, usando IA local con Ollama + Llama 3.1. Sin envío de datos a la nube.
+> Convierte un EIR (Exchange Information Requirements) en texto libre en un PEB/BEP completo, estructurado y listo para auditorÃ­a, usando IA local con Ollama + Llama 3.1. Sin envÃ­o de datos a la nube.
 
 ---
 
-## ?? Descripción
+## ?? DescripciÃ³n
 
-**PEB_Automatico** automatiza la generación del **Plan de Ejecución BIM (PEB / BEP)** conforme a la **ISO 19650-2 Anexo A**. El usuario pega el contenido del EIR del cliente, la IA lo analiza y devuelve un PEB estructurado con:
+**PEB_Automatico** automatiza la generaciÃ³n del **Plan de EjecuciÃ³n BIM (PEB / BEP)** conforme a la **ISO 19650-2 Anexo A**. El usuario pega el contenido del EIR del cliente, la IA lo analiza y devuelve un PEB estructurado con:
 
-- Información completa del proyecto (nombre, cliente, ubicación, fechas)
+- InformaciÃ³n completa del proyecto (nombre, cliente, ubicaciÃ³n, fechas)
 - Hitos de entrega con fechas y responsables
 - Matriz de responsabilidades BIM (BIM Manager, Coordinador, Modelador)
-- Estándares y software requeridos (Revit, IFC, Uniclass, LOD/LOI)
-- Estrategia de colaboración y CDE (Common Data Environment)
-- Reglas de auditoría listas para el plugin de Revit
+- EstÃ¡ndares y software requeridos (Revit, IFC, Uniclass, LOD/LOI)
+- Estrategia de colaboraciÃ³n y CDE (Common Data Environment)
+- Reglas de auditorÃ­a listas para el plugin de Revit
 
 ---
 
@@ -22,85 +22,85 @@
 
 ```
 ????????????????????????????????????????????????????
-?  Blazor WebAssembly — PEB_Automatico.Web         ?
+?  Blazor WebAssembly â€” PEB_Automatico.Web         ?
 ?  https://localhost:7136                          ?
 ????????????????????????????????????????????????????
                   ?  POST api/peb/generar (JSON)
                   ?
 ????????????????????????????????????????????????????
-?  ASP.NET Core 8 API — PEB_Automatico.Api         ?
+?  ASP.NET Core 8 API â€” PEB_Automatico.Api         ?
 ?  https://localhost:7071                          ?
 ?  PEBController ? System Prompt ISO 19650-2       ?
 ????????????????????????????????????????????????????
                   ?  HTTP localhost:11434
                   ?
 ????????????????????????????????????????????????????
-?  Ollama — Llama 3.1 (IA local, sin internet)     ?
+?  Ollama â€” Llama 3.1 (IA local, sin internet)     ?
 ????????????????????????????????????????????????????
                   ?  Exporta PEB.json
                   ?
 ????????????????????????????????????????????????????
-?  Plugin Revit — PEB_Automatico.RevitAddin        ?
+?  Plugin Revit â€” PEB_Automatico.RevitAddin        ?
 ?  Lee reglasAuditoria y valida el modelo BIM      ?
 ????????????????????????????????????????????????????
 ```
 
 ---
 
-## ?? Proyectos de la Solución
+## ?? Proyectos de la SoluciÃ³n
 
-| Proyecto | Framework | Descripción |
+| Proyecto | Framework | DescripciÃ³n |
 |---|---|---|
 | `PEB_Automatico.Shared` | .NET Standard 2.0 | Modelos de datos compartidos entre todos los proyectos |
-| `PEB_Automatico.Api` | .NET 8 | API REST — orquesta la llamada a Ollama y genera el PEB |
-| `PEB_Automatico.Web` | .NET 8 · Blazor WASM | Interfaz web con dashboard de acordeones y exportación JSON |
-| `PEB_Automatico.RevitAddin` | .NET Framework 4.8 | Plugin de Revit — lee el JSON y audita el modelo |
+| `PEB_Automatico.Api` | .NET 8 | API REST â€” orquesta la llamada a Ollama y genera el PEB |
+| `PEB_Automatico.Web` | .NET 8 Â· Blazor WASM | Interfaz web con dashboard de acordeones y exportaciÃ³n JSON |
+| `PEB_Automatico.RevitAddin` | .NET Framework 4.8 | Plugin de Revit â€” lee el JSON y audita el modelo |
 
 ---
 
 ## ? Requisitos Previos
 
-| Herramienta | Versión mínima | Enlace |
+| Herramienta | VersiÃ³n mÃ­nima | Enlace |
 |---|---|---|
 | .NET SDK | 8.0 | https://dotnet.microsoft.com/download |
 | Visual Studio | 2022 v17.8+ | https://visualstudio.microsoft.com/ |
-| Ollama | Última disponible | https://ollama.com/download |
+| Ollama | Ãšltima disponible | https://ollama.com/download |
 | Autodesk Revit | 2022 o superior | Requiere licencia activa |
 
 ---
 
-## ?? Guía de Instalación
+## ?? GuÃ­a de InstalaciÃ³n
 
-### Paso 1 — Instalar y configurar Ollama
+### Paso 1 â€” Instalar y configurar Ollama
 
 1. Descarga e instala Ollama desde https://ollama.com/download
 2. Abre una terminal y descarga el modelo:
    ```
    ollama pull llama3.1
    ```
-3. Verifica que Ollama esté corriendo en el puerto `11434`:
+3. Verifica que Ollama estÃ© corriendo en el puerto `11434`:
    ```
    ollama serve
    ```
 
-### Paso 2 — Abrir la solución en Visual Studio
+### Paso 2 â€” Abrir la soluciÃ³n en Visual Studio
 
 1. Clona o descarga el repositorio.
 2. Abre el archivo `PEB_Automatico.sln` en **Visual Studio 2022**.
 3. Restaura los paquetes NuGet si se solicita.
 
-### Paso 3 — Configurar proyectos de inicio múltiple
+### Paso 3 â€” Configurar proyectos de inicio mÃºltiple
 
-1. Click derecho en la solución ? **Propiedades**.
-2. En **Proyecto de inicio**, selecciona **Proyectos de inicio múltiples**.
-3. Establece la acción de los siguientes proyectos en **Iniciar**:
+1. Click derecho en la soluciÃ³n ? **Propiedades**.
+2. En **Proyecto de inicio**, selecciona **Proyectos de inicio mÃºltiples**.
+3. Establece la acciÃ³n de los siguientes proyectos en **Iniciar**:
    - `PEB_Automatico.Api`
    - `PEB_Automatico.Web`
 4. Acepta y cierra.
 
-### Paso 4 — Ejecutar
+### Paso 4 â€” Ejecutar
 
-Presiona **F5**. Se abrirán dos procesos:
+Presiona **F5**. Se abrirÃ¡n dos procesos:
 - **API** en `https://localhost:7071/swagger`
 - **Web** en `https://localhost:7136`
 
@@ -112,15 +112,15 @@ Presiona **F5**. Se abrirán dos procesos:
 |---|---|---|
 | `PEB_Automatico.Api` | https://localhost:7071 | http://localhost:5148 |
 | `PEB_Automatico.Web` | https://localhost:7136 | http://localhost:5106 |
-| Ollama | http://localhost:11434 | — |
+| Ollama | http://localhost:11434 | â€” |
 
-> ?? Si cambias los puertos en `launchSettings.json`, actualiza también la `BaseAddress` del `HttpClient` en `PEB_Automatico.Web/Program.cs`.
+> ?? Si cambias los puertos en `launchSettings.json`, actualiza tambiÃ©n la `BaseAddress` del `HttpClient` en `PEB_Automatico.Web/Program.cs`.
 
 ---
 
 ## ?? Privacidad y Seguridad
 
-Todo el procesamiento de IA ocurre **localmente** en tu máquina mediante Ollama. Ningún dato del proyecto, EIR ni información sensible es enviada a servicios externos o a la nube.
+Todo el procesamiento de IA ocurre **localmente** en tu mÃ¡quina mediante Ollama. NingÃºn dato del proyecto, EIR ni informaciÃ³n sensible es enviada a servicios externos o a la nube.
 
 ---
 
@@ -133,16 +133,16 @@ PEB_Automatico/
 ?       ??? PEBContrato.cs          # Modelos ISO 19650-2
 ??? PEB_Automatico.Api/
 ?   ??? Controllers/
-?   ?   ??? PEBController.cs        # Lógica IA + limpieza JSON
+?   ?   ??? PEBController.cs        # LÃ³gica IA + limpieza JSON
 ?   ??? Program.cs                  # CORS + pipeline
 ??? PEB_Automatico.Web/
 ?   ??? Pages/
 ?   ?   ??? Home.razor              # Dashboard con acordeones
-?   ?   ??? Instrucciones.razor     # Guía técnica ISO 19650
+?   ?   ??? Instrucciones.razor     # GuÃ­a tÃ©cnica ISO 19650
 ?   ??? Components/
 ?   ?   ??? InfoItem.razor          # Componente clave-valor
 ?   ??? Layout/
-?   ?   ??? NavMenu.razor           # Navegación lateral
+?   ?   ??? NavMenu.razor           # NavegaciÃ³n lateral
 ?   ??? wwwroot/
 ?       ??? index.html              # JSInterop: descargarArchivo()
 ??? PEB_Automatico.RevitAddin/      # Plugin Revit .NET 4.8
@@ -154,4 +154,4 @@ PEB_Automatico/
 
 ## ?? Licencia
 
-MIT License — libre para uso personal y comercial.
+MIT License â€” libre para uso personal y comercial.

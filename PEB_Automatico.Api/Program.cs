@@ -1,5 +1,12 @@
 var builder = WebApplication.CreateBuilder(args);
 
+// 0. CONFIGURAR KESTREL (Sin limite de tiempo para respuestas largas de IA)
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.Limits.KeepAliveTimeout      = TimeSpan.MaxValue;
+    options.Limits.RequestHeadersTimeout = TimeSpan.FromMinutes(30);
+});
+
 // 1. CONFIGURAR CORS (Permisos para la Web)
 builder.Services.AddCors(options =>
 {
@@ -15,7 +22,7 @@ builder.Services.AddCors(options =>
 builder.Services.AddControllers();
 builder.Services.AddHttpClient("ollama", client =>
 {
-    client.Timeout = TimeSpan.FromMinutes(5);
+    client.Timeout = System.Threading.Timeout.InfiniteTimeSpan;
 });
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();

@@ -40,6 +40,20 @@
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
         };
+
+        window.descargarArchivoBytes = function (nombreArchivo, bytes) {
+            const blob = new Blob([new Uint8Array(bytes)], {
+                type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+            });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = nombreArchivo;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        };
     </script>
 </body>
 

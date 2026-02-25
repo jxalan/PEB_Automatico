@@ -1,44 +1,44 @@
-# ?? Manual de Uso ó Coordinador BIM
-## PEB_Automatico ∑ GuÌa para obtener el mejor resultado de la IA
+# üìñ Manual de Uso ‚Äî Coordinador BIM
+## PEB_Automatico ¬∑ Gu√≠a para obtener el mejor resultado de la IA
 
 ---
 
-## øQuÈ hace esta herramienta?
+## ¬øQu√© hace esta herramienta?
 
-PEB_Automatico lee el texto de tu **EIR (Exchange Information Requirements)** y genera autom·ticamente un **Plan de EjecuciÛn BIM (PEB / BEP)** completo, siguiendo la estructura del **Anexo A de la ISO 19650-2**. El resultado es un archivo `.json` que puedes:
+PEB_Automatico lee el texto de tu **EIR (Exchange Information Requirements)** y genera autom√°ticamente un **Plan de Ejecuci√≥n BIM (PEB / BEP)** completo, siguiendo la estructura del **Anexo A de la ISO 19650-2**. El resultado es un archivo `.json` que puedes:
 
 - Revisar en el dashboard web (organizado por secciones).
 - Descargar y archivar como documento oficial en tu CDE.
-- Cargar en el plugin de Revit para auditar el modelo BIM autom·ticamente.
+- Cargar en el plugin de Revit para auditar el modelo BIM autom√°ticamente.
 
 ---
 
 ## Paso a Paso: Flujo de Trabajo
 
 ```
-1. Redactas el EIR  ?  2. Lo pegas en la web  ?  3. La IA genera el PEB
-        ?  4. Revisas y ajustas  ?  5. Exportas el .json  ?  6. Cargas en Revit
+1. Redactas el EIR  ‚Üí  2. Lo pegas en la web  ‚Üí  3. La IA genera el PEB
+        ‚Üí  4. Revisas y ajustas  ‚Üí  5. Exportas el .json  ‚Üí  6. Cargas en Revit
 ```
 
 ---
 
-## ?? CÛmo Redactar un EIR Efectivo
+## ‚úçÔ∏è C√≥mo Redactar un EIR Efectivo
 
 La calidad del PEB generado depende directamente de la calidad del EIR.  
-A continuaciÛn, los elementos que **debes incluir siempre**:
+A continuaci√≥n, los elementos que **debes incluir siempre**:
 
 ---
 
 ### 1. Datos Generales del Proyecto
 
-Incluye nombre completo, ubicaciÛn, cliente, descripciÛn del alcance y fechas.
+Incluye nombre completo, ubicaci√≥n, cliente, descripci√≥n del alcance y fechas.
 
 **Ejemplo:**
 ```
-Proyecto: Torre Corporativa "”palo", 22 pisos, uso mixto (oficinas y comercio).
-UbicaciÛn: Bogot·, Colombia ó Calle 93 con Carrera 15.
-Cliente: Inmobiliaria ”palo S.A.S.
-N˙mero de contrato: 2024-BIM-047.
+Proyecto: Torre Corporativa "√ìpalo", 22 pisos, uso mixto (oficinas y comercio).
+Ubicaci√≥n: Bogot√°, Colombia ‚Äî Calle 93 con Carrera 15.
+Cliente: Inmobiliaria √ìpalo S.A.S.
+N√∫mero de contrato: 2024-BIM-047.
 Fecha de inicio: 01 de marzo de 2025.
 Fecha de entrega final: 31 de diciembre de 2026.
 ```
@@ -47,30 +47,30 @@ Fecha de entrega final: 31 de diciembre de 2026.
 
 ### 2. Disciplinas y Elementos BIM a Modelar
 
-SÈ explÌcito sobre quÈ disciplinas participan y quÈ elementos deben estar en el modelo.
+S√© expl√≠cito sobre qu√© disciplinas participan y qu√© elementos deben estar en el modelo.
 
 **Ejemplo:**
 ```
-Disciplinas: Arquitectura, Estructura, Instalaciones MEP (mec·nica, elÈctrica y plomerÌa).
+Disciplinas: Arquitectura, Estructura, Instalaciones MEP (mec√°nica, el√©ctrica y plomer√≠a).
 Elementos obligatorios:
 - Arquitectura: muros, losas, columnas, puertas, ventanas, escaleras, techos.
 - Estructura: columnas estructurales, vigas, losas de entrepisos.
-- MEP: tuberÌas de agua frÌa/caliente, ductos de climatizaciÛn, luminarias.
+- MEP: tuber√≠as de agua fr√≠a/caliente, ductos de climatizaci√≥n, luminarias.
 ```
 
 ---
 
-### 3. Par·metros de InformaciÛn Requeridos
+### 3. Par√°metros de Informaci√≥n Requeridos
 
-Este es el insumo clave para las **Reglas de AuditorÌa**. Describe quÈ dato debe tener cada elemento.
+Este es el insumo clave para las **Reglas de Auditor√≠a**. Describe qu√© dato debe tener cada elemento.
 
 **Ejemplo:**
 ```
-- Todas las puertas deben tener el par·metro "FireRating" con valor no vacÌo.
-- Todos los muros cortina deben tener el par·metro "ThermalResistance" mayor que 2.5.
-- Cada elemento debe tener un cÛdigo de clasificaciÛn "Uniclass_Code" asignado.
-- Las columnas estructurales deben tener el par·metro "LoadCapacity" en kN.
-- Las luminarias deben tener "PowerConsumption" en watts y "LuminousFlux" en l˙menes.
+- Todas las puertas deben tener el par√°metro "FireRating" con valor no vac√≠o.
+- Todos los muros cortina deben tener el par√°metro "ThermalResistance" mayor que 2.5.
+- Cada elemento debe tener un c√≥digo de clasificaci√≥n "Uniclass_Code" asignado.
+- Las columnas estructurales deben tener el par√°metro "LoadCapacity" en kN.
+- Las luminarias deben tener "PowerConsumption" en watts y "LuminousFlux" en l√∫menes.
 ```
 
 ---
@@ -82,119 +82,119 @@ Lista los entregables importantes con su fecha objetivo y responsable.
 **Ejemplo:**
 ```
 Hitos de entrega:
-- Modelo ArquitectÛnico LOD 200: 30 de abril de 2025 ó Coordinador BIM.
-- Modelo Estructural LOD 300: 30 de junio de 2025 ó BIM Manager.
-- CoordinaciÛn MEP completa (clash free): 31 de agosto de 2025 ó Coordinador BIM.
-- Modelo As-Built LOD 400: 15 de diciembre de 2026 ó BIM Manager.
+- Modelo Arquitect√≥nico LOD 200: 30 de abril de 2025 ‚Äî Coordinador BIM.
+- Modelo Estructural LOD 300: 30 de junio de 2025 ‚Äî BIM Manager.
+- Coordinaci√≥n MEP completa (clash free): 31 de agosto de 2025 ‚Äî Coordinador BIM.
+- Modelo As-Built LOD 400: 15 de diciembre de 2026 ‚Äî BIM Manager.
 ```
 
 ---
 
-### 5. Est·ndares y Software
+### 5. Est√°ndares y Software
 
 Especifica las versiones y normas que debe seguir el equipo.
 
 **Ejemplo:**
 ```
-Software: Autodesk Revit 2024 para modelado; Navisworks Manage 2024 para coordinaciÛn.
-Sistema de clasificaciÛn: Uniclass 2015.
+Software: Autodesk Revit 2024 para modelado; Navisworks Manage 2024 para coordinaci√≥n.
+Sistema de clasificaci√≥n: Uniclass 2015.
 Unidades: Sistema Internacional (metros y kilogramos).
 Formato de intercambio: IFC 4.0 (schema IFC4).
-Nivel de informaciÛn requerido: LOD 300 / LOI 3 para diseÒo ejecutivo.
+Nivel de informaci√≥n requerido: LOD 300 / LOI 3 para dise√±o ejecutivo.
 Nomenclatura de archivos: [Proyecto]-[Disciplina]-[Tipo]-[Zona]-[Nivel]
   Ejemplo: OPALO-ARQ-MOD-Z01-N03.rvt
 ```
 
 ---
 
-### 6. Estrategia de ColaboraciÛn y CDE
+### 6. Estrategia de Colaboraci√≥n y CDE
 
-Indica dÛnde y cÛmo se compartir· la informaciÛn.
+Indica d√≥nde y c√≥mo se compartir√° la informaci√≥n.
 
 **Ejemplo:**
 ```
 Plataforma CDE: Autodesk Construction Cloud (ACC).
 URL del proyecto: https://acc.autodesk.com/opalo-tower
-Flujo de aprobaciÛn: WIP (trabajo en progreso) ? Shared (revisiÛn del coordinador) ? Published (aprobado por el cliente).
-Reuniones de coordinaciÛn BIM: semanales, todos los martes a las 9:00 AM.
-DetecciÛn de conflictos (clash detection): cada dos semanas con reporte en Navisworks.
+Flujo de aprobaci√≥n: WIP (trabajo en progreso) ‚Üí Shared (revisi√≥n del coordinador) ‚Üí Published (aprobado por el cliente).
+Reuniones de coordinaci√≥n BIM: semanales, todos los martes a las 9:00 AM.
+Detecci√≥n de conflictos (clash detection): cada dos semanas con reporte en Navisworks.
 ```
 
 ---
 
-## ?? Plantilla de EIR Completa (Copia y Adapta)
+## üìã Plantilla de EIR Completa (Copia y Adapta)
 
 ```
 PROYECTO: [Nombre del proyecto]
-UBICACI”N: [Ciudad, PaÌs]
+UBICACI√ìN: [Ciudad, Pa√≠s]
 CLIENTE: [Nombre del cliente]
-DESCRIPCI”N: [Alcance general del proyecto]
-CONTRATO: [N˙mero de contrato]
+DESCRIPCI√ìN: [Alcance general del proyecto]
+CONTRATO: [N√∫mero de contrato]
 FECHA INICIO: [YYYY-MM-DD]
 FECHA FIN: [YYYY-MM-DD]
 
 DISCIPLINAS BIM:
 - [Lista de disciplinas]
 
-ELEMENTOS Y PAR¡METROS REQUERIDOS:
-- [Elemento]: par·metro "[Nombre]" debe ser [condiciÛn] [valor si aplica]
-- [Elemento]: par·metro "[Nombre]" debe ser [condiciÛn] [valor si aplica]
+ELEMENTOS Y PAR√ÅMETROS REQUERIDOS:
+- [Elemento]: par√°metro "[Nombre]" debe ser [condici√≥n] [valor si aplica]
+- [Elemento]: par√°metro "[Nombre]" debe ser [condici√≥n] [valor si aplica]
 
 HITOS DE ENTREGA:
 - [Nombre del hito]: fecha [YYYY-MM-DD], responsable: [Rol]
 
-SOFTWARE Y EST¡NDARES:
-- Revit: [versiÛn]
-- ClasificaciÛn: [Uniclass / OmniClass]
-- Formato IFC: [versiÛn]
+SOFTWARE Y EST√ÅNDARES:
+- Revit: [versi√≥n]
+- Clasificaci√≥n: [Uniclass / OmniClass]
+- Formato IFC: [versi√≥n]
 - Unidades: [SI / Imperial]
 - LOD/LOI requerido: [nivel]
-- Nomenclatura archivos: [patrÛn]
+- Nomenclatura archivos: [patr√≥n]
 
-CDE Y COLABORACI”N:
+CDE Y COLABORACI√ìN:
 - Plataforma: [nombre]
 - URL: [enlace]
-- Flujo aprobaciÛn: [descripciÛn]
-- Frecuencia coordinaciÛn: [periodicidad]
+- Flujo aprobaci√≥n: [descripci√≥n]
+- Frecuencia coordinaci√≥n: [periodicidad]
 - Herramienta clash: [nombre software]
 ```
 
 ---
 
-## ?? Cargar el JSON Generado en el Plugin de Revit
+## üîß Cargar el JSON Generado en el Plugin de Revit
 
-1. Genera el PEB en la aplicaciÛn web y haz clic en **"?? Exportar PEB (.json)"**.
+1. Genera el PEB en la aplicaci√≥n web y haz clic en **"‚¨áÔ∏è Exportar PEB (.json)"**.
 2. Guarda el archivo en una carpeta local o en tu CDE.
 3. Abre **Autodesk Revit** con tu modelo BIM cargado.
-4. Ve a la pestaÒa **PEB_Automatico** en la cinta de opciones de Revit.
+4. Ve a la pesta√±a **PEB_Automatico** en la cinta de opciones de Revit.
 5. Haz clic en **"Cargar PEB"** y selecciona el archivo `.json` descargado.
-6. Ejecuta la auditorÌa con **"Auditar Modelo"**. El plugin leer· la secciÛn `reglasAuditoria` y generar· un reporte de cumplimiento por elemento.
+6. Ejecuta la auditor√≠a con **"Auditar Modelo"**. El plugin leer√° la secci√≥n `reglasAuditoria` y generar√° un reporte de cumplimiento por elemento.
 
 ---
 
-## ?? Consejos Clave
+## ‚ö†Ô∏è Consejos Clave
 
-| ? Haz esto | ? Evita esto |
+| ‚úÖ Haz esto | ‚ùå Evita esto |
 |---|---|
-| SÈ especÌfico con nombres de par·metros | Usar tÈrminos vagos como "poner datos" |
+| S√© espec√≠fico con nombres de par√°metros | Usar t√©rminos vagos como "poner datos" |
 | Incluye fechas en formato legible | Omitir las fechas de los hitos |
-| Menciona el sistema de clasificaciÛn | No especificar Uniclass u OmniClass |
+| Menciona el sistema de clasificaci√≥n | No especificar Uniclass u OmniClass |
 | Lista cada elemento BIM por nombre | Escribir solo "modelo completo" |
-| Especifica la versiÛn exacta de Revit | Omitir la versiÛn del software |
+| Especifica la versi√≥n exacta de Revit | Omitir la versi√≥n del software |
 
 ---
 
-## ?? SoluciÛn de Problemas Comunes
+## üÜò Soluci√≥n de Problemas Comunes
 
-**El PEB generado tiene campos vacÌos o "Por asignar"**
-? Tu EIR no menciona esa informaciÛn. Agrega los datos faltantes al texto y regenera.
+**El PEB generado tiene campos vac√≠os o "Por asignar"**
+‚Üí Tu EIR no menciona esa informaci√≥n. Agrega los datos faltantes al texto y regenera.
 
-**Error de conexiÛn al generar**
-? Verifica que Ollama estÈ corriendo (`ollama serve`) y que el modelo estÈ descargado (`ollama pull llama3.1`).
+**Error de conexi√≥n al generar**
+‚Üí Verifica que Ollama est√© corriendo (`ollama serve`) y que el modelo est√© descargado (`ollama pull llama3.1`).
 
 **El JSON no carga en Revit**
-? Aseg˙rate de que el archivo no fue modificado manualmente. Usa siempre el exportado directamente desde la aplicaciÛn web.
+‚Üí Aseg√∫rate de que el archivo no fue modificado manualmente. Usa siempre el exportado directamente desde la aplicaci√≥n web.
 
 ---
 
-*Manual elaborado para el equipo BIM ó PEB_Automatico v1.0*
+*Manual elaborado para el equipo BIM ‚Äî PEB_Automatico v1.0*

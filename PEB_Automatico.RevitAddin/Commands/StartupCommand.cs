@@ -15,6 +15,7 @@ namespace PEB_Automatico.RevitAddin.Commands
         public override void Execute()
         {
             var viewModel = new PEB_AutomaticoRevitAddinViewModel();
+            viewModel.SetDocumento(Document);
             var view = new PEB_AutomaticoRevitAddinView(viewModel);
             view.ShowDialog();
         }

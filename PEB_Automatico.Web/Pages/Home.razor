@@ -1,410 +1,939 @@
 @page "/"
-@page "/"
 @inject HttpClient Http
 @inject IJSRuntime JS
 @using System.Text.Json
 @using PEB_Automatico.Shared.Models
 
-<PageTitle>Generador de PEB Autom�tico � ISO 19650</PageTitle>
+<PageTitle>Generador de PEB Automático — ISO 19650 / MEF Formato N°05</PageTitle>
 
-<div class="min-h-screen bg-gray-950 text-gray-100 p-6 md:p-10">
+<div class="min-h-screen bg-gray-950 text-gray-100 p-4 md:p-8">
 
-    <!-- ?? HEADER ?????????????????????????????????????????????????????????? -->
-    <div class="mb-8 text-center">
+    <!-- ══ HEADER ══════════════════════════════════════════════════════════ -->
+    <div class="mb-6 text-center">
         <h1 class="text-3xl md:text-4xl font-bold text-white tracking-tight">
-            ??? Generador de PEB Autom�tico
-            <span class="block text-blue-400 text-2xl md:text-3xl mt-1">ISO 19650-2 � Anexo A</span>
+            🏗️ Generador de PEB Automático
+            <span class="block text-blue-400 text-xl md:text-2xl mt-1">Formato N° 05 MEF · ISO 19650-2 Anexo A · Plan BIM Peru</span>
         </h1>
-        <p class="mt-3 text-gray-400 text-sm md:text-base">
-            Pega tu EIR y la IA genera un Plan de Ejecuci�n BIM completo con 8 secciones ISO 19650.
+        <p class="mt-2 text-gray-400 text-sm">
+            Completa el wizard o usa el Asistente IA para generar un PEB de calidad contractual.
         </p>
         <a href="/instrucciones"
-           class="inline-block mt-3 text-xs text-blue-400 hover:text-blue-300 underline underline-offset-2 transition">
-            ?? �C�mo redactar un EIR efectivo? Ver instructivo ?
+           class="inline-block mt-2 text-xs text-blue-400 hover:text-blue-300 underline underline-offset-2 transition">
+            📖 Manual ISO 19650 — ¿Como redactar el EIR? →
         </a>
     </div>
 
-    <!-- ?? GU�A R�PIDA ???????????????????????????????????????????????????? -->
-    <div class="max-w-4xl mx-auto mb-6 bg-blue-950/40 border border-blue-800/50 rounded-2xl p-5">
-        <h2 class="text-sm font-bold text-blue-300 mb-3 uppercase tracking-widest">?? �Qu� incluir en tu EIR?</h2>
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs text-gray-300">
-            <div class="bg-gray-900/60 rounded-xl p-3">
-                <p class="text-white font-semibold mb-1">?? Proyecto</p>
-                <p class="text-gray-400">Nombre, cliente, ubicaci�n, contrato, fechas inicio/fin</p>
-            </div>
-            <div class="bg-gray-900/60 rounded-xl p-3">
-                <p class="text-white font-semibold mb-1">?? Disciplinas</p>
-                <p class="text-gray-400">ARQ, EST, MEP � elementos y par�metros requeridos por elemento</p>
-            </div>
-            <div class="bg-gray-900/60 rounded-xl p-3">
-                <p class="text-white font-semibold mb-1">?? Hitos</p>
-                <p class="text-gray-400">Entregables con fechas, LOD/LOI y responsables por fase</p>
-            </div>
-            <div class="bg-gray-900/60 rounded-xl p-3">
-                <p class="text-white font-semibold mb-1">?? Software</p>
-                <p class="text-gray-400">Versi�n Revit, clasificaci�n (Uniclass/OmniClass), CDE, IFC</p>
-            </div>
-        </div>
-        <p class="mt-3 text-xs text-gray-500">
-            ?? <strong class="text-gray-400">Resultado:</strong> La IA generar� 8 secciones �
-            Informaci�n General � Objetivos BIM � Roles RACI � Hitos LOIN � Est�ndares � CDE � Reglas Revit � Infraestructura TI
-        </p>
-    </div>
-
-    <!-- ?? INPUT EIR ?????????????????????????????????????????????????????? -->
-    <div class="max-w-4xl mx-auto bg-gray-900 rounded-2xl shadow-xl p-6 border border-gray-800">
-        <label class="block text-sm font-semibold text-gray-300 mb-2" for="eirTextArea">
-            ?? Requerimientos del EIR
-        </label>
-        <textarea id="eirTextArea"
-                  @bind="requerimientosEir"
-                  rows="10"
-                  placeholder="Pega aqu� el texto del EIR. Incluye: nombre del proyecto, cliente, disciplinas, par�metros por elemento, hitos, software y plataforma CDE..."
-                  class="w-full bg-gray-800 border border-gray-700 rounded-xl p-4 text-gray-100 placeholder-gray-500 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y transition">
-        </textarea>
-
-        <div class="mt-4 flex justify-end">
-            <button @onclick="ProcesarEir"
-                    disabled="@isLoading"
-                    class="bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold px-6 py-3 rounded-xl shadow-md transition-all duration-200 flex items-center gap-2">
-                @if (isLoading)
-                {
-                    <svg class="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-                    </svg>
-                    <span>Generando PEB�</span>
-                }
-                else
-                {
-                    <span>?? Generar PEB Completo</span>
-                }
-            </button>
-        </div>
-    </div>
-
-    <!-- ?? SPINNER ?????????????????????????????????????????????????????? -->
-    @if (isLoading)
-    {
-        <div class="flex flex-col items-center justify-center mt-10 gap-4 text-gray-400">
-            <svg class="animate-spin h-12 w-12 text-blue-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-            </svg>
-            <p class="text-sm animate-pulse">Analizando EIR con IA � Generando PEB ISO 19650�</p>
-            <p class="text-xs text-gray-600">Esto puede tardar hasta 3 minutos dependiendo del modelo.</p>
-        </div>
-    }
-
-    <!-- ?? ERROR ?????????????????????????????????????????????????????????? -->
-    @if (!string.IsNullOrEmpty(errorMensaje))
-    {
-        <div class="max-w-4xl mx-auto mt-6 bg-red-900/40 border border-red-700 text-red-300 rounded-xl p-4 text-sm">
-            ?? @errorMensaje
-        </div>
-    }
-
-    <!-- ?? RESULTADOS CON TABS ?????????????????????????????????????????? -->
-    @if (contratoGenerado is not null && !isLoading)
-    {
-        <div class="max-w-6xl mx-auto mt-10">
-
-            <!-- Cabecera del proyecto -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-                <div class="md:col-span-2 bg-gray-900 border border-gray-800 rounded-xl p-5">
-                    <p class="text-xs text-gray-400 uppercase tracking-widest mb-1">Proyecto</p>
-                    <p class="text-xl font-bold text-white">@contratoGenerado.Proyecto</p>
-                    <p class="text-sm text-gray-400 mt-1">@contratoGenerado.InfoProyecto.Descripcion</p>
-                </div>
-                <div class="bg-gray-900 border border-gray-800 rounded-xl p-5 flex flex-col justify-between">
-                    <div>
-                        <p class="text-xs text-gray-400 uppercase tracking-widest mb-1">Fase ISO 19650</p>
-                        <p class="text-lg font-bold text-blue-400">@contratoGenerado.Fase</p>
-                    </div>
-                    <button @onclick="ExportarJson"
-                            class="mt-4 bg-green-700 hover:bg-green-600 text-white font-semibold px-4 py-2 rounded-xl shadow-md transition-all duration-200 flex items-center gap-2 text-sm justify-center">
-                        ?? Exportar PEB (.json)
-                    </button>
-                </div>
-            </div>
-
-            <!-- ?? TABS ???????????????????????????????????????????????????? -->
-            <div class="flex flex-wrap gap-1 mb-4 bg-gray-900 rounded-2xl p-2 border border-gray-800">
-                @foreach (var tab in tabs)
-                {
-                    <button @onclick="() => activeTab = tab.Key"
-                            class="@(activeTab == tab.Key
-                                ? "bg-blue-600 text-white"
-                                : "text-gray-400 hover:text-white hover:bg-gray-800") px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150">
-                        @tab.Icon @tab.Label
-                    </button>
-                }
-            </div>
-
-            <!-- ?? TAB: Informaci�n General ??????????????????????????????? -->
-            @if (activeTab == "info" && contratoGenerado.InfoProyecto is not null)
+    <!-- ══ WIZARD NAVEGACION ════════════════════════════════════════════════ -->
+    <div class="max-w-5xl mx-auto mb-6">
+        <div class="flex flex-wrap gap-1 bg-gray-900 rounded-2xl p-2 border border-gray-800">
+            @foreach (var paso in PasosWizard)
             {
-                <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6">
-                    <h2 class="text-base font-bold text-white mb-4">?? Secci�n 1 � Informaci�n General del Proyecto</h2>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <InfoItem Label="ID Proyecto" Value="@contratoGenerado.InfoProyecto.IdProyecto" />
-                        <InfoItem Label="Nombre del Proyecto" Value="@contratoGenerado.InfoProyecto.NombreProyecto" />
-                        <InfoItem Label="Cliente" Value="@contratoGenerado.InfoProyecto.Cliente" />
-                        <InfoItem Label="N� Contrato" Value="@contratoGenerado.InfoProyecto.NumeroContrato" />
-                        <InfoItem Label="Fase ISO 19650" Value="@contratoGenerado.InfoProyecto.FaseIso19650" />
-                        <InfoItem Label="Ubicaci�n" Value="@contratoGenerado.InfoProyecto.Ubicacion" />
-                        <InfoItem Label="Sistema de Coordenadas" Value="@contratoGenerado.InfoProyecto.SistemaCoordenadas" />
-                        <InfoItem Label="Fecha Inicio" Value="@contratoGenerado.InfoProyecto.FechaInicio" />
-                        <InfoItem Label="Fecha Fin" Value="@contratoGenerado.InfoProyecto.FechaFin" />
-                        <div class="md:col-span-2">
-                            <InfoItem Label="Descripci�n del Alcance" Value="@contratoGenerado.InfoProyecto.Descripcion" />
+                <button @onclick="() => SetPaso(paso.Id)"
+                        disabled="@(contratoGenerado is null && paso.Id > 0)"
+                        class="@(pasoActivo == paso.Id
+                            ? "bg-blue-600 text-white shadow"
+                            : contratoGenerado is not null || paso.Id == 0
+                                ? "text-gray-400 hover:text-white hover:bg-gray-800"
+                                : "text-gray-600 cursor-not-allowed") flex-1 min-w-0 px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 text-center">
+                    @paso.Icono <span class="hidden sm:inline ml-1">@paso.Label</span>
+                </button>
+            }
+        </div>
+    </div>
+
+    <!-- ══ PASO 0: ASISTENTE IA ════════════════════════════════════════════ -->
+    @if (pasoActivo == 0)
+    {
+        <div class="max-w-5xl mx-auto space-y-4">
+            <div class="bg-blue-950/40 border border-blue-800/50 rounded-2xl p-5">
+                <h2 class="text-sm font-bold text-blue-300 mb-3 uppercase tracking-widest">📋 ¿Que incluir en tu EIR?</h2>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs text-gray-300">
+                    <div class="bg-gray-900/60 rounded-xl p-3">
+                        <p class="text-white font-semibold mb-1">🏢 Proyecto</p>
+                        <p class="text-gray-400">Codigo CUI, nombre, cliente, entidad ejecutora, fechas</p>
+                    </div>
+                    <div class="bg-gray-900/60 rounded-xl p-3">
+                        <p class="text-white font-semibold mb-1">🎯 Disciplinas</p>
+                        <p class="text-gray-400">ARQ, EST, MEP — elementos y parametros por elemento</p>
+                    </div>
+                    <div class="bg-gray-900/60 rounded-xl p-3">
+                        <p class="text-white font-semibold mb-1">📅 Hitos</p>
+                        <p class="text-gray-400">Entregables con fechas, LOIN y responsables por fase</p>
+                    </div>
+                    <div class="bg-gray-900/60 rounded-xl p-3">
+                        <p class="text-white font-semibold mb-1">⚙️ Software</p>
+                        <p class="text-gray-400">Revit, OmniClass/Uniclass, CDE, IFC, unidades SI</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-gray-900 rounded-2xl shadow-xl p-6 border border-gray-800">
+                <label class="block text-sm font-semibold text-gray-300 mb-2">
+                    📄 Pega aqui el texto del EIR
+                </label>
+                <textarea @bind="requerimientosEir"
+                          rows="10"
+                          placeholder="Incluye: nombre del proyecto, Codigo CUI, cliente, entidad ejecutora, departamento/provincia/distrito, disciplinas (ARQ/EST/MEP), parametros por elemento, hitos de entrega con LOD/LOI, software BIM, plataforma CDE y sistema de clasificacion (OmniClass/Uniclass)..."
+                          class="w-full bg-gray-800 border border-gray-700 rounded-xl p-4 text-gray-100 placeholder-gray-500 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y transition">
+                </textarea>
+                <div class="mt-4 flex flex-col sm:flex-row gap-3 justify-end">
+                    <button @onclick="ProcesarEir"
+                            disabled="@isLoading"
+                            class="bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold px-6 py-3 rounded-xl shadow-md transition-all duration-200 flex items-center gap-2 justify-center">
+                        @if (isLoading)
+                        {
+                            <svg class="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                            </svg>
+                            <span>Generando PEB...</span>
+                        }
+                        else
+                        {
+                            <span>🤖 Asistente IA — Generar PEB</span>
+                        }
+                    </button>
+                    <button @onclick="NuevoPEBManual"
+                            class="bg-gray-700 hover:bg-gray-600 text-white font-semibold px-6 py-3 rounded-xl shadow-md transition-all duration-200 flex items-center gap-2 justify-center text-sm">
+                        ✏️ Llenar manualmente
+                    </button>
+                </div>
+            </div>
+
+            @if (isLoading)
+            {
+                <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6 space-y-4">
+                    <!-- Encabezado -->
+                    <div class="flex items-center gap-3">
+                        <svg class="animate-spin h-5 w-5 text-blue-500 flex-shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                        </svg>
+                        <span class="text-sm font-semibold text-blue-300">Generando PEB con IA — ISO 19650 / MEF N°05</span>
+                        <div class="ml-auto flex items-center gap-3">
+                            <span class="text-xs text-gray-500 font-mono">⏱ @tiempoTranscurrido</span>
+                            <span class="text-lg font-bold text-blue-400">@progresoValor%</span>
                         </div>
                     </div>
+                    <!-- Barra de progreso -->
+                    <div class="w-full bg-gray-800 rounded-full h-3 overflow-hidden border border-gray-700">
+                        <div class="h-3 rounded-full transition-all duration-1000 ease-out"
+                             style="width: @(progresoValor)%; background: linear-gradient(90deg, #1d4ed8, #3b82f6, #60a5fa);">
+                        </div>
+                    </div>
+                    <!-- Etapa actual -->
+                    <p class="text-xs text-gray-400 animate-pulse">@progresoEtapa</p>
+                    <p class="text-xs text-gray-600">El tiempo depende de la complejidad del EIR y la velocidad de tu modelo local (Ollama).</p>
                 </div>
             }
 
-            <!-- ?? TAB: Objetivos BIM ?????????????????????????????????????? -->
-            @if (activeTab == "objetivos")
+            @if (!string.IsNullOrEmpty(errorMensaje))
             {
-                <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6">
-                    <h2 class="text-base font-bold text-white mb-4">?? Secci�n 2 � Objetivos y Usos BIM</h2>
-                    <div class="space-y-3">
-                        @foreach (var obj in contratoGenerado.ObjetivosBim)
+                <div class="bg-red-900/40 border border-red-700 text-red-300 rounded-xl p-4 text-sm">
+                    ⚠️ @errorMensaje
+                </div>
+            }
+
+            @if (contratoGenerado is not null && !isLoading)
+            {
+                <div class="bg-green-900/30 border border-green-700 text-green-300 rounded-xl p-4 text-sm flex items-center gap-3">
+                    ✅ <span>PEB generado. Revisa y edita cada seccion usando el wizard de arriba.</span>
+                    <button @onclick="() => SetPaso(1)" class="ml-auto bg-green-700 hover:bg-green-600 text-white px-4 py-2 rounded-xl text-xs font-semibold">
+                        Revisar Paso 1 →
+                    </button>
+                </div>
+            }
+        </div>
+    }
+
+    <!-- ══ PASO 1: PROYECTO ══════════════════════════════════════════════ -->
+    @if (pasoActivo == 1 && contratoGenerado is not null)
+    {
+        <div class="max-w-5xl mx-auto space-y-4">
+            <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6">
+                <h2 class="text-base font-bold text-white mb-1">🏢 Seccion A — Datos de la Inversion (MEF Formato N°05)</h2>
+                <p class="text-xs text-gray-500 mb-5">Conforme al Anexo del D.S. 329-2020-EF y la Guia Nacional BIM Peru</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="flex flex-col gap-1">
+                        <label class="text-xs text-gray-400">Codigo CUI (SNIP/Invierte.pe)</label>
+                        <input @bind="contratoGenerado.InfoProyecto.CodigoCui" placeholder="Ej: 2450789"
+                               class="bg-gray-800 border border-gray-700 rounded-xl px-3 py-2 text-sm text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <label class="text-xs text-gray-400">ID Interno del Proyecto</label>
+                        <input @bind="contratoGenerado.InfoProyecto.IdProyecto" placeholder="Ej: PRY-2025-001"
+                               class="bg-gray-800 border border-gray-700 rounded-xl px-3 py-2 text-sm text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    </div>
+                    <div class="md:col-span-2 flex flex-col gap-1">
+                        <label class="text-xs text-gray-400">Nombre del Proyecto / Inversion</label>
+                        <input @bind="contratoGenerado.InfoProyecto.NombreProyecto" placeholder="Nombre completo segun ficha SNIP"
+                               class="bg-gray-800 border border-gray-700 rounded-xl px-3 py-2 text-sm text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    </div>
+                    <div class="md:col-span-2 flex flex-col gap-1">
+                        <label class="text-xs text-gray-400">Descripcion / Alcance</label>
+                        <textarea @bind="contratoGenerado.InfoProyecto.Descripcion" rows="3"
+                                  class="bg-gray-800 border border-gray-700 rounded-xl px-3 py-2 text-sm text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"></textarea>
+                    </div>
+                    @{
+                        var campos1 = new (string Label, System.Linq.Expressions.Expression<Func<string>> Getter, Action<string> Setter, string Placeholder)[]
                         {
-                            <div class="bg-gray-800 rounded-xl p-4 flex gap-4 items-start">
-                                <span class="@(obj.Prioridad == "Alta" ? "bg-red-600/30 text-red-300" : obj.Prioridad == "Media" ? "bg-yellow-600/30 text-yellow-300" : "bg-green-600/30 text-green-300") text-xs font-bold px-3 py-1 rounded-full whitespace-nowrap mt-0.5">
-                                    @obj.Prioridad
-                                </span>
-                                <div>
-                                    <p class="text-white text-sm font-medium">@obj.Descripcion</p>
-                                    <p class="text-gray-400 text-xs mt-1">Usos BIM: @obj.UsosBim</p>
-                                </div>
-                            </div>
-                        }
+                            ("Entidad Ejecutora", () => contratoGenerado.InfoProyecto.EntidadEjecutora, v => contratoGenerado.InfoProyecto.EntidadEjecutora = v, "Ej: Municipalidad Provincial"),
+                            ("Cliente / Unidad Formuladora", () => contratoGenerado.InfoProyecto.Cliente, v => contratoGenerado.InfoProyecto.Cliente = v, ""),
+                            ("Contacto del Cliente", () => contratoGenerado.InfoProyecto.ContactoCliente, v => contratoGenerado.InfoProyecto.ContactoCliente = v, ""),
+                            ("Nivel de Gobierno", () => contratoGenerado.InfoProyecto.NivelGobierno, v => contratoGenerado.InfoProyecto.NivelGobierno = v, "Local / Regional / Nacional"),
+                            ("Departamento", () => contratoGenerado.InfoProyecto.Departamento, v => contratoGenerado.InfoProyecto.Departamento = v, ""),
+                            ("Provincia", () => contratoGenerado.InfoProyecto.Provincia, v => contratoGenerado.InfoProyecto.Provincia = v, ""),
+                            ("Distrito", () => contratoGenerado.InfoProyecto.Distrito, v => contratoGenerado.InfoProyecto.Distrito = v, ""),
+                            ("Direccion de Obra", () => contratoGenerado.InfoProyecto.DireccionObra, v => contratoGenerado.InfoProyecto.DireccionObra = v, ""),
+                            ("Sistema de Coordenadas", () => contratoGenerado.InfoProyecto.SistemaCoordenadas, v => contratoGenerado.InfoProyecto.SistemaCoordenadas = v, "WGS84 / UTM Zona 18S"),
+                            ("N° de Contrato", () => contratoGenerado.InfoProyecto.NumeroContrato, v => contratoGenerado.InfoProyecto.NumeroContrato = v, ""),
+                            ("Fase ISO 19650", () => contratoGenerado.InfoProyecto.FaseIso19650, v => contratoGenerado.InfoProyecto.FaseIso19650 = v, "Fase 2 - Diseno Ejecutivo"),
+                            ("Fecha de Inicio", () => contratoGenerado.InfoProyecto.FechaInicio, v => contratoGenerado.InfoProyecto.FechaInicio = v, "YYYY-MM-DD"),
+                            ("Fecha de Termino", () => contratoGenerado.InfoProyecto.FechaFin, v => contratoGenerado.InfoProyecto.FechaFin = v, "YYYY-MM-DD"),
+                            ("Presupuesto Referencial", () => contratoGenerado.InfoProyecto.PresupuestoReferencial, v => contratoGenerado.InfoProyecto.PresupuestoReferencial = v, "Ej: S/ 5,000,000"),
+                            ("Disciplinas BIM", () => contratoGenerado.InfoProyecto.Disciplinas, v => contratoGenerado.InfoProyecto.Disciplinas = v, "ARQ, EST, MEP"),
+                        };
+                    }
+                    @foreach (var c in campos1)
+                    {
+                        <div class="flex flex-col gap-1">
+                            <label class="text-xs text-gray-400">@c.Label</label>
+                            <input value="@c.Getter.Compile()()" @onchange="e => c.Setter(e.Value?.ToString() ?? string.Empty)" placeholder="@c.Placeholder"
+                                   class="bg-gray-800 border border-gray-700 rounded-xl px-3 py-2 text-sm text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                    }
+                </div>
+            </div>
+            <div class="flex justify-between">
+                <button @onclick="() => SetPaso(0)" class="text-gray-400 hover:text-white text-sm px-4 py-2 rounded-xl hover:bg-gray-800 transition">← Asistente IA</button>
+                <button @onclick="() => SetPaso(2)" class="bg-blue-600 hover:bg-blue-500 text-white font-semibold px-6 py-2 rounded-xl transition text-sm">Roles →</button>
+            </div>
+        </div>
+    }
+
+    <!-- ══ PASO 2: ROLES ════════════════════════════════════════════════ -->
+    @if (pasoActivo == 2 && contratoGenerado is not null)
+    {
+        <div class="max-w-5xl mx-auto space-y-4">
+            <div class="bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden">
+                <div class="p-6 pb-3 flex items-center justify-between flex-wrap gap-3">
+                    <div>
+                        <h2 class="text-base font-bold text-white">👥 Equipo de Ejecucion BIM (Roles Oficiales MEF)</h2>
+                        <p class="text-xs text-gray-500 mt-0.5">Lider BIM · Gestor BIM · Coordinador · Modelador · Supervisor</p>
+                    </div>
+                    <button @onclick="() => contratoGenerado.EquipoEjecucion.Add(new MiembroEquipo())"
+                            class="bg-blue-700 hover:bg-blue-600 text-white text-xs font-semibold px-4 py-2 rounded-xl transition">
+                        + Agregar Miembro
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-gray-800 text-gray-400 uppercase text-xs tracking-widest">
+                            <tr>
+                                <th class="px-3 py-3">Rol Oficial MEF</th>
+                                <th class="px-3 py-3">Nombre</th>
+                                <th class="px-3 py-3">Empresa</th>
+                                <th class="px-3 py-3">Correo</th>
+                                <th class="px-3 py-3">Disciplina</th>
+                                <th class="px-3 py-3">Acceso CDE</th>
+                                <th class="px-3 py-3 w-8"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var (m, idx) in contratoGenerado.EquipoEjecucion.Select((x, i) => (x, i)))
+                            {
+                                <tr class="border-t border-gray-800">
+                                    <td class="px-2 py-2">
+                                        <select @bind="m.RolOficial" class="bg-gray-800 border border-gray-700 rounded-lg px-2 py-1 text-xs text-gray-100 w-full focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                            <option value="">Seleccionar...</option>
+                                            <option>Lider BIM</option>
+                                            <option>Gestor BIM</option>
+                                            <option>Coordinador BIM</option>
+                                            <option>Modelador BIM</option>
+                                            <option>Supervisor BIM</option>
+                                            <option>Representante del Cliente</option>
+                                        </select>
+                                    </td>
+                                    <td class="px-2 py-2"><input @bind="m.Nombre" class="bg-gray-800 border border-gray-700 rounded-lg px-2 py-1 text-xs text-gray-100 w-full focus:outline-none focus:ring-1 focus:ring-blue-500" /></td>
+                                    <td class="px-2 py-2"><input @bind="m.Empresa" class="bg-gray-800 border border-gray-700 rounded-lg px-2 py-1 text-xs text-gray-100 w-full focus:outline-none focus:ring-1 focus:ring-blue-500" /></td>
+                                    <td class="px-2 py-2"><input @bind="m.Correo" class="bg-gray-800 border border-gray-700 rounded-lg px-2 py-1 text-xs text-gray-100 w-full focus:outline-none focus:ring-1 focus:ring-blue-500" /></td>
+                                    <td class="px-2 py-2"><input @bind="m.Disciplina" placeholder="ARQ/EST/MEP" class="bg-gray-800 border border-gray-700 rounded-lg px-2 py-1 text-xs text-gray-100 w-full focus:outline-none focus:ring-1 focus:ring-blue-500" /></td>
+                                    <td class="px-2 py-2">
+                                        <select @bind="m.NivelAccesoCDE" class="bg-gray-800 border border-gray-700 rounded-lg px-2 py-1 text-xs text-gray-100 w-full focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                            <option value="">Seleccionar...</option>
+                                            <option>Administrador</option>
+                                            <option>Editor</option>
+                                            <option>Contribuidor</option>
+                                            <option>Lector</option>
+                                        </select>
+                                    </td>
+                                    <td class="px-2 py-2">
+                                        <button @onclick="() => contratoGenerado.EquipoEjecucion.RemoveAt(idx)" class="text-red-400 hover:text-red-300 text-xs">✕</button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                    @if (contratoGenerado.EquipoEjecucion.Count == 0)
+                    {
+                        <p class="text-gray-600 text-xs text-center py-6">Sin miembros. Agrega o usa el Asistente IA.</p>
+                    }
+                </div>
+            </div>
+
+            <!-- Matriz RACI -->
+            <div class="bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden">
+                <div class="p-6 pb-3 flex items-center justify-between flex-wrap gap-3">
+                    <div>
+                        <h2 class="text-base font-bold text-white">📊 Matriz RACI por Hitos Clave</h2>
+                        <p class="text-xs text-gray-500 mt-0.5">R=Responsable · A=Autoridad · C=Consultado · I=Informado</p>
+                    </div>
+                    <button @onclick="() => contratoGenerado.MatrizRaci.Add(new RaciHito())"
+                            class="bg-blue-700 hover:bg-blue-600 text-white text-xs font-semibold px-4 py-2 rounded-xl transition">
+                        + Agregar Hito
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs text-left">
+                        <thead class="bg-gray-800 text-gray-400 uppercase tracking-widest">
+                            <tr>
+                                <th class="px-3 py-3">Hito / Actividad</th>
+                                <th class="px-3 py-3 text-center">Lider BIM</th>
+                                <th class="px-3 py-3 text-center">Gestor BIM</th>
+                                <th class="px-3 py-3 text-center">Coordinador</th>
+                                <th class="px-3 py-3 text-center">Modelador</th>
+                                <th class="px-3 py-3 text-center">Supervisor</th>
+                                <th class="px-3 py-3 text-center">Cliente</th>
+                                <th class="px-3 py-3 w-8"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var (r, idx) in contratoGenerado.MatrizRaci.Select((x, i) => (x, i)))
+                            {
+                                <tr class="border-t border-gray-800">
+                                    <td class="px-2 py-2"><input @bind="r.Hito" placeholder="Ej: Modelo LOD 200" class="bg-gray-800 border border-gray-700 rounded-lg px-2 py-1 text-xs text-gray-100 w-full focus:outline-none focus:ring-1 focus:ring-blue-500" /></td>
+                                    @{
+                                        var celdas = new (string val, Action<string> set)[]
+                                        {
+                                            (r.LiderBim, v => r.LiderBim = v),
+                                            (r.GestorBim, v => r.GestorBim = v),
+                                            (r.CoordinadorBim, v => r.CoordinadorBim = v),
+                                            (r.ModeladorBim, v => r.ModeladorBim = v),
+                                            (r.SupervisorBim, v => r.SupervisorBim = v),
+                                            (r.Cliente, v => r.Cliente = v),
+                                        };
+                                    }
+                                    @foreach (var (val, set) in celdas)
+                                    {
+                                        <td class="px-2 py-2 text-center">
+                                            <select value="@val" @onchange="e => set(e.Value?.ToString() ?? string.Empty)"
+                                                    class="bg-gray-800 border border-gray-700 rounded-lg px-1 py-1 text-xs text-gray-100 w-14 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                                <option value="">-</option>
+                                                <option value="R">R</option>
+                                                <option value="A">A</option>
+                                                <option value="C">C</option>
+                                                <option value="I">I</option>
+                                            </select>
+                                        </td>
+                                    }
+                                    <td class="px-2 py-2">
+                                        <button @onclick="() => contratoGenerado.MatrizRaci.RemoveAt(idx)" class="text-red-400 hover:text-red-300">✕</button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="flex justify-between">
+                <button @onclick="() => SetPaso(1)" class="text-gray-400 hover:text-white text-sm px-4 py-2 rounded-xl hover:bg-gray-800 transition">← Proyecto</button>
+                <button @onclick="() => SetPaso(3)" class="bg-blue-600 hover:bg-blue-500 text-white font-semibold px-6 py-2 rounded-xl transition text-sm">Estrategia →</button>
+            </div>
+        </div>
+    }
+
+    <!-- ══ PASO 3: ESTRATEGIA ═══════════════════════════════════════════ -->
+    @if (pasoActivo == 3 && contratoGenerado is not null)
+    {
+        <div class="max-w-5xl mx-auto space-y-4">
+            <!-- Objetivos BIM -->
+            <div class="bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden">
+                <div class="p-6 pb-3 flex items-center justify-between flex-wrap gap-3">
+                    <div>
+                        <h2 class="text-base font-bold text-white">🎯 Objetivos y Usos BIM (Guia Nacional BIM Peru)</h2>
+                        <p class="text-xs text-gray-500 mt-0.5">Modelado, Coordinacion 3D, 4D Planificacion, 5D Costos, As-Built...</p>
+                    </div>
+                    <button @onclick="() => contratoGenerado.ObjetivosBim.Add(new ObjetivoBim())"
+                            class="bg-blue-700 hover:bg-blue-600 text-white text-xs font-semibold px-4 py-2 rounded-xl transition">
+                        + Agregar Objetivo
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-gray-800 text-gray-400 uppercase text-xs tracking-widest">
+                            <tr>
+                                <th class="px-3 py-3">Prioridad</th>
+                                <th class="px-3 py-3">Uso BIM</th>
+                                <th class="px-3 py-3">Descripcion</th>
+                                <th class="px-3 py-3">Fase</th>
+                                <th class="px-3 py-3">Responsable</th>
+                                <th class="px-3 py-3 w-8"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var (o, idx) in contratoGenerado.ObjetivosBim.Select((x, i) => (x, i)))
+                            {
+                                <tr class="border-t border-gray-800">
+                                    <td class="px-2 py-2">
+                                        <select @bind="o.Prioridad" class="bg-gray-800 border border-gray-700 rounded-lg px-2 py-1 text-xs text-gray-100 w-full focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                            <option value="Alta">Alta</option>
+                                            <option value="Media">Media</option>
+                                            <option value="Baja">Baja</option>
+                                        </select>
+                                    </td>
+                                    <td class="px-2 py-2">
+                                        <select @bind="o.UsoBim" class="bg-gray-800 border border-gray-700 rounded-lg px-2 py-1 text-xs text-gray-100 w-full focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                            <option value="">Seleccionar...</option>
+                                            <option>Modelado BIM</option>
+                                            <option>Coordinacion 3D</option>
+                                            <option>Deteccion de Interferencias</option>
+                                            <option>Planificacion 4D</option>
+                                            <option>Gestion de Costos 5D</option>
+                                            <option>Simulacion Energetica 6D</option>
+                                            <option>Gestion de Activos 7D</option>
+                                            <option>Modelo As-Built</option>
+                                            <option>Generacion de Planos 2D</option>
+                                            <option>Presupuesto de Obra</option>
+                                            <option>Visualizacion y Renders</option>
+                                        </select>
+                                    </td>
+                                    <td class="px-2 py-2"><input @bind="o.Descripcion" class="bg-gray-800 border border-gray-700 rounded-lg px-2 py-1 text-xs text-gray-100 w-full focus:outline-none focus:ring-1 focus:ring-blue-500" /></td>
+                                    <td class="px-2 py-2"><input @bind="o.Fase" placeholder="Diseno" class="bg-gray-800 border border-gray-700 rounded-lg px-2 py-1 text-xs text-gray-100 w-full focus:outline-none focus:ring-1 focus:ring-blue-500" /></td>
+                                    <td class="px-2 py-2"><input @bind="o.Responsable" class="bg-gray-800 border border-gray-700 rounded-lg px-2 py-1 text-xs text-gray-100 w-full focus:outline-none focus:ring-1 focus:ring-blue-500" /></td>
+                                    <td class="px-2 py-2">
+                                        <button @onclick="() => contratoGenerado.ObjetivosBim.RemoveAt(idx)" class="text-red-400 hover:text-red-300 text-xs">✕</button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Hitos de Entrega -->
+            <div class="bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden">
+                <div class="p-6 pb-3 flex items-center justify-between flex-wrap gap-3">
+                    <div>
+                        <h2 class="text-base font-bold text-white">📅 Hitos de Entrega (LOIN) — Estados CDE</h2>
+                        <p class="text-xs text-gray-500 mt-0.5">WIP / SHA / PUB / ARCH · LOD + LOI por fase</p>
+                    </div>
+                    <button @onclick="() => contratoGenerado.HitosEntrega.Add(new HitoEntrega())"
+                            class="bg-blue-700 hover:bg-blue-600 text-white text-xs font-semibold px-4 py-2 rounded-xl transition">
+                        + Agregar Hito
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs text-left">
+                        <thead class="bg-gray-800 text-gray-400 uppercase tracking-widest">
+                            <tr>
+                                <th class="px-3 py-3">Hito</th>
+                                <th class="px-3 py-3">Fecha</th>
+                                <th class="px-3 py-3">Fase</th>
+                                <th class="px-3 py-3">Entregable</th>
+                                <th class="px-3 py-3">Formato</th>
+                                <th class="px-3 py-3">LOIN Alf.</th>
+                                <th class="px-3 py-3">LOIN Geom.</th>
+                                <th class="px-3 py-3">Responsable</th>
+                                <th class="px-3 py-3">CDE</th>
+                                <th class="px-3 py-3 w-8"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var (h, idx) in contratoGenerado.HitosEntrega.Select((x, i) => (x, i)))
+                            {
+                                <tr class="border-t border-gray-800">
+                                    <td class="px-2 py-2"><input @bind="h.Nombre" class="bg-gray-800 border border-gray-700 rounded-lg px-2 py-1 text-xs text-gray-100 w-full focus:outline-none focus:ring-1 focus:ring-blue-500" /></td>
+                                    <td class="px-2 py-2"><input @bind="h.Fecha" placeholder="YYYY-MM-DD" class="bg-gray-800 border border-gray-700 rounded-lg px-2 py-1 text-xs text-gray-100 w-full focus:outline-none focus:ring-1 focus:ring-blue-500" /></td>
+                                    <td class="px-2 py-2"><input @bind="h.Fase" class="bg-gray-800 border border-gray-700 rounded-lg px-2 py-1 text-xs text-gray-100 w-full focus:outline-none focus:ring-1 focus:ring-blue-500" /></td>
+                                    <td class="px-2 py-2"><input @bind="h.Entregable" class="bg-gray-800 border border-gray-700 rounded-lg px-2 py-1 text-xs text-gray-100 w-full focus:outline-none focus:ring-1 focus:ring-blue-500" /></td>
+                                    <td class="px-2 py-2"><input @bind="h.Formato" placeholder=".rvt, .ifc" class="bg-gray-800 border border-gray-700 rounded-lg px-2 py-1 text-xs text-gray-100 w-full focus:outline-none focus:ring-1 focus:ring-blue-500" /></td>
+                                    <td class="px-2 py-2"><input @bind="h.LoinAlfanumerico" placeholder="LOI 3" class="bg-gray-800 border border-gray-700 rounded-lg px-2 py-1 text-xs text-gray-100 w-full focus:outline-none focus:ring-1 focus:ring-blue-500" /></td>
+                                    <td class="px-2 py-2"><input @bind="h.LoinGeometrico" placeholder="LOD 300" class="bg-gray-800 border border-gray-700 rounded-lg px-2 py-1 text-xs text-gray-100 w-full focus:outline-none focus:ring-1 focus:ring-blue-500" /></td>
+                                    <td class="px-2 py-2"><input @bind="h.Responsable" class="bg-gray-800 border border-gray-700 rounded-lg px-2 py-1 text-xs text-gray-100 w-full focus:outline-none focus:ring-1 focus:ring-blue-500" /></td>
+                                    <td class="px-2 py-2">
+                                        <select @bind="h.EstadoCDE" class="bg-gray-800 border border-gray-700 rounded-lg px-1 py-1 text-xs text-gray-100 w-full focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                            <option value="WIP">WIP</option>
+                                            <option value="SHA">SHA</option>
+                                            <option value="PUB">PUB</option>
+                                            <option value="ARCH">ARCH</option>
+                                        </select>
+                                    </td>
+                                    <td class="px-2 py-2">
+                                        <button @onclick="() => contratoGenerado.HitosEntrega.RemoveAt(idx)" class="text-red-400 hover:text-red-300">✕</button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- CDE Config -->
+            <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6">
+                <h2 class="text-base font-bold text-white mb-4">🗄️ Configuracion del CDE</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    @{
+                        var camposCDE = new (string Label, Func<string> Get, Action<string> Set, string PH)[]
+                        {
+                            ("Plataforma CDE", () => contratoGenerado.ConfigCDE.Plataforma, v => contratoGenerado.ConfigCDE.Plataforma = v, "Autodesk Construction Cloud"),
+                            ("URL del CDE", () => contratoGenerado.ConfigCDE.UrlCDE, v => contratoGenerado.ConfigCDE.UrlCDE = v, ""),
+                            ("Administrador", () => contratoGenerado.ConfigCDE.Administrador, v => contratoGenerado.ConfigCDE.Administrador = v, ""),
+                            ("Politica de Versionado", () => contratoGenerado.ConfigCDE.PoliticaVersionado, v => contratoGenerado.ConfigCDE.PoliticaVersionado = v, "A,B,C (WIP) / 01,02 (PUB)"),
+                            ("Contenedores WIP", () => contratoGenerado.ConfigCDE.ContenedoresWIP, v => contratoGenerado.ConfigCDE.ContenedoresWIP = v, ""),
+                            ("Contenedores SHA", () => contratoGenerado.ConfigCDE.ContenedoresSHA, v => contratoGenerado.ConfigCDE.ContenedoresSHA = v, ""),
+                            ("Contenedores PUB", () => contratoGenerado.ConfigCDE.ContenedoresPUB, v => contratoGenerado.ConfigCDE.ContenedoresPUB = v, ""),
+                            ("Politica de Backup", () => contratoGenerado.ConfigCDE.PoliticaBackup, v => contratoGenerado.ConfigCDE.PoliticaBackup = v, ""),
+                        };
+                    }
+                    @foreach (var c in camposCDE)
+                    {
+                        <div class="flex flex-col gap-1">
+                            <label class="text-xs text-gray-400">@c.Label</label>
+                            <input value="@c.Get()" @onchange="e => c.Set(e.Value?.ToString() ?? string.Empty)" placeholder="@c.PH"
+                                   class="bg-gray-800 border border-gray-700 rounded-xl px-3 py-2 text-sm text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="flex justify-between">
+                <button @onclick="() => SetPaso(2)" class="text-gray-400 hover:text-white text-sm px-4 py-2 rounded-xl hover:bg-gray-800 transition">← Roles</button>
+                <button @onclick="() => SetPaso(4)" class="bg-blue-600 hover:bg-blue-500 text-white font-semibold px-6 py-2 rounded-xl transition text-sm">Estandares →</button>
+            </div>
+        </div>
+    }
+
+    <!-- ══ PASO 4: ESTÁNDARES ═══════════════════════════════════════════ -->
+    @if (pasoActivo == 4 && contratoGenerado is not null)
+    {
+        <div class="max-w-5xl mx-auto space-y-4">
+            <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6">
+                <h2 class="text-base font-bold text-white mb-1">📐 Seccion C — Normas de Informacion</h2>
+                <p class="text-xs text-gray-500 mb-5">Nomenclatura ISO 19650 · OmniClass Table 21/23 · Uniclass 2015</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    @{
+                        var camposNormas = new (string Label, Func<string> Get, Action<string> Set, string PH, bool FullWidth)[]
+                        {
+                            ("Patron de Nomenclatura ISO 19650-2", () => contratoGenerado.Normas.PatronNomenclatura, v => contratoGenerado.Normas.PatronNomenclatura = v, "[Proyecto]-[Orig]-[Zona]-[Nivel]-[Tipo]-[Disc]-[Num]", true),
+                            ("Ejemplo de Nomenclatura", () => contratoGenerado.Normas.EjemploNomenclatura, v => contratoGenerado.Normas.EjemploNomenclatura = v, "HOSP-ABC-Z01-N03-MOD-ARQ-0001.rvt", true),
+                            ("Codigo del Proyecto", () => contratoGenerado.Normas.CodigoProyecto, v => contratoGenerado.Normas.CodigoProyecto = v, "Ej: HOSP", false),
+                            ("Codigos de Disciplina", () => contratoGenerado.Normas.CodigosDisciplina, v => contratoGenerado.Normas.CodigosDisciplina = v, "ARQ, EST, MEP", false),
+                            ("Codigos de Tipo Documento", () => contratoGenerado.Normas.CodigosTipoDocumento, v => contratoGenerado.Normas.CodigosTipoDocumento = v, "MOD=Modelo, PLN=Plano", false),
+                            ("Codigos de Zona", () => contratoGenerado.Normas.CodigosZona, v => contratoGenerado.Normas.CodigosZona = v, "Z01, Z02...", false),
+                            ("Codigos de Nivel", () => contratoGenerado.Normas.CodigosNivel, v => contratoGenerado.Normas.CodigosNivel = v, "N00=Sotano, N01=Piso 1", false),
+                        };
+                    }
+                    @foreach (var c in camposNormas)
+                    {
+                        <div class="@(c.FullWidth ? "md:col-span-2" : "") flex flex-col gap-1">
+                            <label class="text-xs text-gray-400">@c.Label</label>
+                            <input value="@c.Get()" @onchange="e => c.Set(e.Value?.ToString() ?? string.Empty)" placeholder="@c.PH"
+                                   class="bg-gray-800 border border-gray-700 rounded-xl px-3 py-2 text-sm text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                    }
+                </div>
+
+                <div class="border-t border-gray-800 my-5"></div>
+                <h3 class="text-sm font-bold text-blue-300 mb-3">Sistemas de Clasificacion (Guia Nacional BIM Peru)</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    @{
+                        var camposClasif = new (string Label, Func<string> Get, Action<string> Set, string PH, bool FW)[]
+                        {
+                            ("Sistema de Clasificacion", () => contratoGenerado.Normas.SistemaClasificacion, v => contratoGenerado.Normas.SistemaClasificacion = v, "OmniClass 2012 / Uniclass 2015", false),
+                            ("Version Uniclass", () => contratoGenerado.Normas.VersionUniclass, v => contratoGenerado.Normas.VersionUniclass = v, "Uniclass 2015 Rev 1.7", false),
+                            ("OmniClass Table 21 (Elementos)", () => contratoGenerado.Normas.TablaOmniClass21, v => contratoGenerado.Normas.TablaOmniClass21 = v, "21-01 02 00 — Substructure Elements...", true),
+                            ("OmniClass Table 23 (Productos)", () => contratoGenerado.Normas.TablaOmniClass23, v => contratoGenerado.Normas.TablaOmniClass23 = v, "23-13 31 00 — Concrete Products...", true),
+                        };
+                    }
+                    @foreach (var c in camposClasif)
+                    {
+                        <div class="@(c.FW ? "md:col-span-2" : "") flex flex-col gap-1">
+                            <label class="text-xs text-gray-400">@c.Label</label>
+                            <input value="@c.Get()" @onchange="e => c.Set(e.Value?.ToString() ?? string.Empty)" placeholder="@c.PH"
+                                   class="bg-gray-800 border border-gray-700 rounded-xl px-3 py-2 text-sm text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                    }
+                </div>
+
+                <div class="border-t border-gray-800 my-5"></div>
+                <h3 class="text-sm font-bold text-blue-300 mb-3">Control de Calidad</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    @{
+                        var camposQC = new (string Label, Func<string> Get, Action<string> Set, string PH)[]
+                        {
+                            ("Metodos de Validacion", () => contratoGenerado.Normas.MetodosValidacion, v => contratoGenerado.Normas.MetodosValidacion = v, "Clash Detection, COBie, IFC Validation"),
+                            ("Frecuencia de Revision", () => contratoGenerado.Normas.FrecuenciaRevision, v => contratoGenerado.Normas.FrecuenciaRevision = v, "Quincenal / antes de cada hito"),
+                            ("Herramienta Clash", () => contratoGenerado.Normas.HerramientaClash, v => contratoGenerado.Normas.HerramientaClash = v, "Navisworks Manage 2024"),
+                            ("Herramienta Validacion IFC", () => contratoGenerado.Normas.HerramientaValidacion, v => contratoGenerado.Normas.HerramientaValidacion = v, "Solibri Office, BIMCollab"),
+                            ("Responsable QC", () => contratoGenerado.Normas.ResponsableQC, v => contratoGenerado.Normas.ResponsableQC = v, ""),
+                        };
+                    }
+                    @foreach (var c in camposQC)
+                    {
+                        <div class="flex flex-col gap-1">
+                            <label class="text-xs text-gray-400">@c.Label</label>
+                            <input value="@c.Get()" @onchange="e => c.Set(e.Value?.ToString() ?? string.Empty)" placeholder="@c.PH"
+                                   class="bg-gray-800 border border-gray-700 rounded-xl px-3 py-2 text-sm text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Reglas QA/QC -->
+            <div class="bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden">
+                <div class="p-6 pb-3 flex items-center justify-between flex-wrap gap-3">
+                    <div>
+                        <h2 class="text-base font-bold text-white">📋 Reglas de Auditoria QA/QC (Plugin Revit)</h2>
+                        <p class="text-xs text-gray-500 mt-0.5">Leidas directamente por el plugin para validar el modelo BIM</p>
+                    </div>
+                    <button @onclick="() => contratoGenerado.ReglasAuditoria.Add(new ReglaAuditoria())"
+                            class="bg-blue-700 hover:bg-blue-600 text-white text-xs font-semibold px-4 py-2 rounded-xl transition">
+                        + Agregar Regla
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs text-left">
+                        <thead class="bg-gray-800 text-gray-400 uppercase tracking-widest">
+                            <tr>
+                                <th class="px-3 py-3">Categoria Revit</th>
+                                <th class="px-3 py-3">Parametro</th>
+                                <th class="px-3 py-3">Tipo</th>
+                                <th class="px-3 py-3">Condicion</th>
+                                <th class="px-3 py-3">Valor</th>
+                                <th class="px-3 py-3">OmniClass</th>
+                                <th class="px-3 py-3 w-8"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var (regla, idx) in contratoGenerado.ReglasAuditoria.Select((x, i) => (x, i)))
+                            {
+                                <tr class="border-t border-gray-800">
+                                    <td class="px-2 py-2">
+                                        <select @bind="regla.CategoriaRevit" class="bg-gray-800 border border-gray-700 rounded-lg px-2 py-1 text-xs text-gray-100 w-full focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                            <option value="">Seleccionar...</option>
+                                            <option>OST_Walls</option>
+                                            <option>OST_Doors</option>
+                                            <option>OST_Windows</option>
+                                            <option>OST_Floors</option>
+                                            <option>OST_Roofs</option>
+                                            <option>OST_StructuralColumns</option>
+                                            <option>OST_StructuralFraming</option>
+                                            <option>OST_PipeCurves</option>
+                                            <option>OST_DuctCurves</option>
+                                            <option>OST_LightingFixtures</option>
+                                        </select>
+                                    </td>
+                                    <td class="px-2 py-2"><input @bind="regla.ParametroRequerido" placeholder="Uniclass_Code" class="bg-gray-800 border border-gray-700 rounded-lg px-2 py-1 text-xs text-gray-100 w-full focus:outline-none focus:ring-1 focus:ring-blue-500" /></td>
+                                    <td class="px-2 py-2">
+                                        <select @bind="regla.TipoDato" class="bg-gray-800 border border-gray-700 rounded-lg px-2 py-1 text-xs text-gray-100 w-full focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                            <option>String</option>
+                                            <option>Integer</option>
+                                            <option>Double</option>
+                                            <option>Boolean</option>
+                                        </select>
+                                    </td>
+                                    <td class="px-2 py-2">
+                                        <select @bind="regla.Condicion" class="bg-gray-800 border border-gray-700 rounded-lg px-2 py-1 text-xs text-gray-100 w-full focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                            <option>No_Vacio</option>
+                                            <option>Igual_a</option>
+                                            <option>Mayor_Que</option>
+                                            <option>Menor_Que</option>
+                                            <option>Contiene</option>
+                                            <option>Es_Verdadero</option>
+                                        </select>
+                                    </td>
+                                    <td class="px-2 py-2"><input @bind="regla.ValorEsperado" placeholder="N/A" class="bg-gray-800 border border-gray-700 rounded-lg px-2 py-1 text-xs text-gray-100 w-full focus:outline-none focus:ring-1 focus:ring-blue-500" /></td>
+                                    <td class="px-2 py-2"><input @bind="regla.CodigoOmniClass" placeholder="21-01" class="bg-gray-800 border border-gray-700 rounded-lg px-2 py-1 text-xs text-gray-100 w-full focus:outline-none focus:ring-1 focus:ring-blue-500" /></td>
+                                    <td class="px-2 py-2">
+                                        <button @onclick="() => contratoGenerado.ReglasAuditoria.RemoveAt(idx)" class="text-red-400 hover:text-red-300">✕</button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="flex justify-between">
+                <button @onclick="() => SetPaso(3)" class="text-gray-400 hover:text-white text-sm px-4 py-2 rounded-xl hover:bg-gray-800 transition">← Estrategia</button>
+                <button @onclick="() => SetPaso(5)" class="bg-blue-600 hover:bg-blue-500 text-white font-semibold px-6 py-2 rounded-xl transition text-sm">Generar →</button>
+            </div>
+        </div>
+    }
+
+    <!-- ══ PASO 5: GENERAR ══════════════════════════════════════════════ -->
+    @if (pasoActivo == 5 && contratoGenerado is not null)
+    {
+        <div class="max-w-5xl mx-auto space-y-4">
+            <!-- Resumen -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                @{
+                    var tarjetas = new (string Icono, string Titulo, string Valor, string Sub)[]
+                    {
+                        ("🏢", "Proyecto", contratoGenerado.InfoProyecto.NombreProyecto, "CUI: " + contratoGenerado.InfoProyecto.CodigoCui),
+                        ("👥", "Equipo", contratoGenerado.EquipoEjecucion.Count.ToString(), "miembros registrados"),
+                        ("📅", "Hitos", contratoGenerado.HitosEntrega.Count.ToString(), "entregables definidos"),
+                        ("📋", "Reglas QA/QC", contratoGenerado.ReglasAuditoria.Count.ToString(), "reglas de auditoria"),
+                    };
+                }
+                @foreach (var t in tarjetas)
+                {
+                    <div class="bg-gray-900 border border-gray-800 rounded-xl p-4">
+                        <p class="text-2xl">@t.Icono</p>
+                        <p class="text-xs text-gray-400 uppercase tracking-widest mt-1">@t.Titulo</p>
+                        <p class="text-xl font-bold text-white truncate">@t.Valor</p>
+                        <p class="text-xs text-gray-500 truncate">@t.Sub</p>
+                    </div>
+                }
+            </div>
+
+            <!-- Exportacion -->
+            <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6">
+                <h2 class="text-base font-bold text-white mb-4">⬇️ Exportar PEB — Formato N° 05 MEF</h2>
+                @if (!string.IsNullOrEmpty(errorMensaje))
+                {
+                    <div class="bg-red-900/40 border border-red-700 text-red-300 rounded-xl p-4 text-sm mb-4">
+                        ⚠️ @errorMensaje
+                    </div>
+                }
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="bg-gray-800 rounded-xl p-4">
+                        <p class="text-white font-semibold text-sm mb-1">📄 Documento Word (.docx)</p>
+                        <p class="text-gray-400 text-xs mb-3">Equivalente al Formato N°05 MEF. Portada institucional, tablas de roles, RACI, LOIN, OmniClass y anexos tecnico.</p>
+                        <button @onclick="ExportarWord"
+                                disabled="@isExportingWord"
+                                class="w-full bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-semibold px-4 py-3 rounded-xl transition text-sm flex items-center gap-2 justify-center">
+                            @if (isExportingWord) { <span>Generando...</span> } else { <span>📄 Descargar PEB (.docx)</span> }
+                        </button>
+                    </div>
+                    <div class="bg-gray-800 rounded-xl p-4">
+                        <p class="text-white font-semibold text-sm mb-1">🔧 Archivo de Reglas (.json)</p>
+                        <p class="text-gray-400 text-xs mb-3">JSON para el Plugin Revit. Contiene reglas QA/QC, estructura completa del PEB y codigos OmniClass.</p>
+                        <button @onclick="ExportarJson"
+                                class="w-full bg-green-700 hover:bg-green-600 text-white font-semibold px-4 py-3 rounded-xl transition text-sm flex items-center gap-2 justify-center">
+                            ⬇️ Descargar PEB (.json)
+                        </button>
                     </div>
                 </div>
-            }
+            </div>
 
-            <!-- ?? TAB: Roles RACI ????????????????????????????????????????? -->
-            @if (activeTab == "roles")
-            {
-                <div class="bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden">
-                    <div class="p-6 pb-3">
-                        <h2 class="text-base font-bold text-white">?? Secci�n 3 � Matriz de Responsabilidades (RAM + RACI)</h2>
-                        <p class="text-xs text-gray-500 mt-1">R=Responsable � A=Autoridad � C=Consultado � I=Informado</p>
+            <!-- Vista previa tabs -->
+            <div class="bg-gray-900 border border-gray-800 rounded-2xl p-4">
+                <div class="flex flex-wrap gap-1 mb-4">
+                    @foreach (var tab in tabsVista)
+                    {
+                        <button @onclick="() => activeTab = tab.Key"
+                                class="@(activeTab == tab.Key ? "bg-blue-600 text-white" : "text-gray-400 hover:text-white hover:bg-gray-800") px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150">
+                            @tab.Icon @tab.Label
+                        </button>
+                    }
+                </div>
+
+                @if (activeTab == "info")
+                {
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <InfoItem Label="Codigo CUI" Value="@contratoGenerado.InfoProyecto.CodigoCui" />
+                        <InfoItem Label="ID Proyecto" Value="@contratoGenerado.InfoProyecto.IdProyecto" />
+                        <InfoItem Label="Nombre del Proyecto" Value="@contratoGenerado.InfoProyecto.NombreProyecto" />
+                        <InfoItem Label="Entidad Ejecutora" Value="@contratoGenerado.InfoProyecto.EntidadEjecutora" />
+                        <InfoItem Label="Cliente" Value="@contratoGenerado.InfoProyecto.Cliente" />
+                        <InfoItem Label="Nivel de Gobierno" Value="@contratoGenerado.InfoProyecto.NivelGobierno" />
+                        <InfoItem Label="Ubicacion" Value="@($"{contratoGenerado.InfoProyecto.Departamento} / {contratoGenerado.InfoProyecto.Provincia} / {contratoGenerado.InfoProyecto.Distrito}")" />
+                        <InfoItem Label="Fase ISO 19650" Value="@contratoGenerado.InfoProyecto.FaseIso19650" />
+                        <InfoItem Label="N° Contrato" Value="@contratoGenerado.InfoProyecto.NumeroContrato" />
+                        <InfoItem Label="Presupuesto" Value="@contratoGenerado.InfoProyecto.PresupuestoReferencial" />
+                        <InfoItem Label="Inicio" Value="@contratoGenerado.InfoProyecto.FechaInicio" />
+                        <InfoItem Label="Termino" Value="@contratoGenerado.InfoProyecto.FechaFin" />
                     </div>
+                }
+                @if (activeTab == "equipo")
+                {
                     <div class="overflow-x-auto">
-                        <table class="w-full text-sm text-left">
-                            <thead class="bg-gray-800 text-gray-400 uppercase text-xs tracking-widest">
+                        <table class="w-full text-xs text-left">
+                            <thead class="bg-gray-800 text-gray-400 uppercase tracking-widest">
                                 <tr>
-                                    <th class="px-4 py-3">Rol</th>
-                                    <th class="px-4 py-3">Nombre</th>
-                                    <th class="px-4 py-3">Empresa</th>
-                                    <th class="px-4 py-3">Funciones</th>
-                                    <th class="px-4 py-3">Acceso CDE</th>
-                                    <th class="px-4 py-3 text-center">RACI</th>
+                                    <th class="px-3 py-3">Rol</th><th class="px-3 py-3">Nombre</th>
+                                    <th class="px-3 py-3">Empresa</th><th class="px-3 py-3">Correo</th>
+                                    <th class="px-3 py-3">Disciplina</th><th class="px-3 py-3">Acceso CDE</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                @foreach (var r in contratoGenerado.MatrizResponsabilidades)
+                                @foreach (var m in contratoGenerado.EquipoEjecucion)
                                 {
-                                    <tr class="border-t border-gray-800 hover:bg-gray-800/50">
-                                        <td class="px-4 py-3">
-                                            <span class="bg-purple-600/20 text-purple-300 text-xs font-semibold px-2 py-1 rounded">@r.Rol</span>
-                                        </td>
-                                        <td class="px-4 py-3 text-white font-medium">@r.Nombre</td>
-                                        <td class="px-4 py-3 text-gray-400">@r.Empresa</td>
-                                        <td class="px-4 py-3 text-gray-300 text-xs max-w-xs">@r.Funciones</td>
-                                        <td class="px-4 py-3">
-                                            <span class="bg-blue-600/20 text-blue-300 text-xs px-2 py-1 rounded">@r.NivelAccesoCDE</span>
-                                        </td>
-                                        <td class="px-4 py-3 text-center">
-                                            <span class="@RaciColor(r.Raci) text-xs font-bold px-2 py-1 rounded-full">@r.Raci</span>
-                                        </td>
+                                    <tr class="border-t border-gray-800">
+                                        <td class="px-3 py-2"><span class="bg-purple-600/20 text-purple-300 px-2 py-0.5 rounded text-xs">@m.RolOficial</span></td>
+                                        <td class="px-3 py-2 text-white">@m.Nombre</td>
+                                        <td class="px-3 py-2 text-gray-400">@m.Empresa</td>
+                                        <td class="px-3 py-2 text-gray-400">@m.Correo</td>
+                                        <td class="px-3 py-2 text-gray-400">@m.Disciplina</td>
+                                        <td class="px-3 py-2"><span class="bg-blue-600/20 text-blue-300 px-2 py-0.5 rounded text-xs">@m.NivelAccesoCDE</span></td>
                                     </tr>
                                 }
                             </tbody>
                         </table>
                     </div>
-                </div>
-            }
-
-            <!-- ?? TAB: Hitos LOIN ????????????????????????????????????????? -->
-            @if (activeTab == "hitos")
-            {
-                <div class="bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden">
-                    <div class="p-6 pb-3">
-                        <h2 class="text-base font-bold text-white">?? Secci�n 4 � Hitos de Entrega de Informaci�n (LOIN)</h2>
-                        <p class="text-xs text-gray-500 mt-1">LOIN = Level of Information Need (Alfanum�rico + Geom�trico)</p>
-                    </div>
+                }
+                @if (activeTab == "hitos")
+                {
                     <div class="overflow-x-auto">
-                        <table class="w-full text-sm text-left">
-                            <thead class="bg-gray-800 text-gray-400 uppercase text-xs tracking-widest">
+                        <table class="w-full text-xs text-left">
+                            <thead class="bg-gray-800 text-gray-400 uppercase tracking-widest">
                                 <tr>
-                                    <th class="px-4 py-3">Hito</th>
-                                    <th class="px-4 py-3">Fecha</th>
-                                    <th class="px-4 py-3">Entregable</th>
-                                    <th class="px-4 py-3">Formato</th>
-                                    <th class="px-4 py-3">LOIN Alfanum�rico</th>
-                                    <th class="px-4 py-3">LOIN Geom�trico</th>
-                                    <th class="px-4 py-3">Responsable</th>
+                                    <th class="px-3 py-3">Hito</th><th class="px-3 py-3">Fecha</th>
+                                    <th class="px-3 py-3">Formato</th><th class="px-3 py-3">LOIN Alf.</th>
+                                    <th class="px-3 py-3">LOIN Geom.</th><th class="px-3 py-3">Responsable</th>
+                                    <th class="px-3 py-3">CDE</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @foreach (var h in contratoGenerado.HitosEntrega)
                                 {
-                                    <tr class="border-t border-gray-800 hover:bg-gray-800/50">
-                                        <td class="px-4 py-3 font-medium text-white">@h.Nombre</td>
-                                        <td class="px-4 py-3 text-blue-300 font-mono text-xs">@h.Fecha</td>
-                                        <td class="px-4 py-3 text-gray-300">@h.Entregable</td>
-                                        <td class="px-4 py-3">
-                                            <span class="bg-indigo-600/20 text-indigo-300 text-xs font-mono px-2 py-1 rounded">@h.Formato</span>
-                                        </td>
-                                        <td class="px-4 py-3 text-gray-300 text-xs">@h.LoinAlfanumerico</td>
-                                        <td class="px-4 py-3 text-gray-300 text-xs">@h.LoinGeometrico</td>
-                                        <td class="px-4 py-3 text-gray-400">@h.Responsable</td>
+                                    <tr class="border-t border-gray-800">
+                                        <td class="px-3 py-2 text-white font-medium">@h.Nombre</td>
+                                        <td class="px-3 py-2 text-blue-300 font-mono">@h.Fecha</td>
+                                        <td class="px-3 py-2"><span class="bg-indigo-600/20 text-indigo-300 px-2 py-0.5 rounded font-mono">@h.Formato</span></td>
+                                        <td class="px-3 py-2 text-gray-300">@h.LoinAlfanumerico</td>
+                                        <td class="px-3 py-2 text-gray-300">@h.LoinGeometrico</td>
+                                        <td class="px-3 py-2 text-gray-400">@h.Responsable</td>
+                                        <td class="px-3 py-2"><span class="bg-green-600/20 text-green-300 px-2 py-0.5 rounded">@h.EstadoCDE</span></td>
                                     </tr>
                                 }
                             </tbody>
                         </table>
                     </div>
-                </div>
-            }
-
-            <!-- ?? TAB: Est�ndares ????????????????????????????????????????? -->
-            @if (activeTab == "estandares" && contratoGenerado.Estandares is not null)
-            {
-                <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6">
-                    <h2 class="text-base font-bold text-white mb-4">?? Secci�n 5 � Est�ndares T�cnicos</h2>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <InfoItem Label="Versi�n Revit" Value="@contratoGenerado.Estandares.VersionRevit" />
-                        <InfoItem Label="Sistema de Clasificaci�n" Value="@contratoGenerado.Estandares.SistemaClasificacion" />
-                        <InfoItem Label="Unidades de Medida" Value="@contratoGenerado.Estandares.UnidadesMedida" />
-                        <InfoItem Label="Formato de Intercambio" Value="@contratoGenerado.Estandares.FormatoIntercambio" />
-                        <InfoItem Label="Nivel de Informaci�n (LOD/LOI)" Value="@contratoGenerado.Estandares.NivelInformacion" />
-                        <InfoItem Label="Plugins Requeridos" Value="@contratoGenerado.Estandares.PluginsRequeridos" />
-                        <InfoItem Label="Patr�n Nomenclatura" Value="@contratoGenerado.Estandares.NomenclaturaArchivos" />
-                        <InfoItem Label="Ejemplo Nomenclatura" Value="@contratoGenerado.Estandares.EsquemaNomenclatura" />
+                }
+                @if (activeTab == "normas")
+                {
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <InfoItem Label="Patron Nomenclatura" Value="@contratoGenerado.Normas.PatronNomenclatura" />
+                        <InfoItem Label="Ejemplo" Value="@contratoGenerado.Normas.EjemploNomenclatura" />
+                        <InfoItem Label="Sistema Clasificacion" Value="@contratoGenerado.Normas.SistemaClasificacion" />
+                        <InfoItem Label="Uniclass" Value="@contratoGenerado.Normas.VersionUniclass" />
+                        <InfoItem Label="OmniClass T.21" Value="@contratoGenerado.Normas.TablaOmniClass21" />
+                        <InfoItem Label="OmniClass T.23" Value="@contratoGenerado.Normas.TablaOmniClass23" />
+                        <InfoItem Label="Metodos Validacion" Value="@contratoGenerado.Normas.MetodosValidacion" />
+                        <InfoItem Label="Frecuencia Revision" Value="@contratoGenerado.Normas.FrecuenciaRevision" />
                     </div>
-                </div>
-            }
-
-            <!-- ?? TAB: CDE ???????????????????????????????????????????????? -->
-            @if (activeTab == "cde" && contratoGenerado.Colaboracion is not null)
-            {
-                <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6">
-                    <h2 class="text-base font-bold text-white mb-4">?? Secci�n 6 � Procedimientos de Colaboraci�n (CDE)</h2>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <InfoItem Label="Plataforma CDE" Value="@contratoGenerado.Colaboracion.PlataformaCDE" />
-                        <InfoItem Label="URL CDE" Value="@contratoGenerado.Colaboracion.UrlCDE" />
-                        <InfoItem Label="Flujo de Aprobaci�n" Value="@contratoGenerado.Colaboracion.FlujoAprobacion" />
-                        <InfoItem Label="Frecuencia Coordinaci�n" Value="@contratoGenerado.Colaboracion.FrecuenciaCoordinacion" />
-                        <InfoItem Label="Herramienta Clash" Value="@contratoGenerado.Colaboracion.HerramientaClash" />
-                        <InfoItem Label="Frecuencia Clash" Value="@contratoGenerado.Colaboracion.FrecuenciaClash" />
-                        <div class="md:col-span-2">
-                            <InfoItem Label="Protocolo de Comunicaci�n" Value="@contratoGenerado.Colaboracion.ProtocoloComunicacion" />
-                        </div>
-                    </div>
-                </div>
-            }
-
-            <!-- ?? TAB: Auditor�a QA/QC ???????????????????????????????????? -->
-            @if (activeTab == "auditoria")
-            {
-                <div class="bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden">
-                    <div class="p-6 pb-3 flex items-center gap-3">
-                        <h2 class="text-base font-bold text-white">?? Secci�n 7 � Reglas de Auditor�a QA/QC (Revit)</h2>
-                        <span class="bg-blue-600/30 text-blue-300 text-xs font-semibold px-3 py-1 rounded-full">
-                            @contratoGenerado.ReglasAuditoria.Count reglas
-                        </span>
-                    </div>
-                    <p class="px-6 pb-3 text-xs text-gray-500">Estas reglas son le�das por el plugin de Revit para auditar el modelo BIM autom�ticamente.</p>
+                }
+                @if (activeTab == "reglas")
+                {
                     <div class="overflow-x-auto">
-                        <table class="w-full text-sm text-left">
-                            <thead class="bg-gray-800 text-gray-400 uppercase text-xs tracking-widest">
+                        <table class="w-full text-xs text-left">
+                            <thead class="bg-gray-800 text-gray-400 uppercase tracking-widest">
                                 <tr>
-                                    <th class="px-4 py-3">#</th>
-                                    <th class="px-4 py-3">Categor�a Revit</th>
-                                    <th class="px-4 py-3">Par�metro</th>
-                                    <th class="px-4 py-3">Tipo</th>
-                                    <th class="px-4 py-3">Condici�n</th>
-                                    <th class="px-4 py-3">Valor Esperado</th>
+                                    <th class="px-3 py-3">#</th><th class="px-3 py-3">Categoria</th>
+                                    <th class="px-3 py-3">Parametro</th><th class="px-3 py-3">Tipo</th>
+                                    <th class="px-3 py-3">Condicion</th><th class="px-3 py-3">Valor</th>
+                                    <th class="px-3 py-3">OmniClass</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                @foreach (var (regla, index) in contratoGenerado.ReglasAuditoria.Select((r, i) => (r, i + 1)))
+                                @foreach (var (r, i) in contratoGenerado.ReglasAuditoria.Select((x, i) => (x, i + 1)))
                                 {
-                                    <tr class="border-t border-gray-800 hover:bg-gray-800/50 transition-colors">
-                                        <td class="px-4 py-3 text-gray-500 font-mono">@index</td>
-                                        <td class="px-4 py-3">
-                                            <span class="bg-indigo-600/20 text-indigo-300 text-xs font-mono px-2 py-1 rounded">@regla.CategoriaRevit</span>
-                                        </td>
-                                        <td class="px-4 py-3 font-medium text-white">@regla.ParametroRequerido</td>
-                                        <td class="px-4 py-3">
-                                            <span class="bg-green-600/20 text-green-300 text-xs px-2 py-1 rounded">@regla.TipoDato</span>
-                                        </td>
-                                        <td class="px-4 py-3">
-                                            <span class="bg-yellow-600/20 text-yellow-300 text-xs px-2 py-1 rounded">@regla.Condicion</span>
-                                        </td>
-                                        <td class="px-4 py-3 text-gray-300 font-mono text-xs">@regla.ValorEsperado</td>
+                                    <tr class="border-t border-gray-800">
+                                        <td class="px-3 py-2 text-gray-500 font-mono">@i</td>
+                                        <td class="px-3 py-2"><span class="bg-indigo-600/20 text-indigo-300 px-2 py-0.5 rounded font-mono">@r.CategoriaRevit</span></td>
+                                        <td class="px-3 py-2 text-white font-medium">@r.ParametroRequerido</td>
+                                        <td class="px-3 py-2"><span class="bg-green-600/20 text-green-300 px-2 py-0.5 rounded">@r.TipoDato</span></td>
+                                        <td class="px-3 py-2"><span class="bg-yellow-600/20 text-yellow-300 px-2 py-0.5 rounded">@r.Condicion</span></td>
+                                        <td class="px-3 py-2 text-gray-300 font-mono">@r.ValorEsperado</td>
+                                        <td class="px-3 py-2 text-gray-400">@r.CodigoOmniClass</td>
                                     </tr>
                                 }
                             </tbody>
                         </table>
                     </div>
-                </div>
-            }
+                }
+            </div>
 
-            <!-- ?? TAB: Infraestructura TI ????????????????????????????????? -->
-            @if (activeTab == "infra" && contratoGenerado.Infraestructura is not null)
-            {
-                <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6">
-                    <h2 class="text-base font-bold text-white mb-4">??? Secci�n 8 � Requisitos de Infraestructura TI</h2>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <InfoItem Label="Hardware M�nimo" Value="@contratoGenerado.Infraestructura.HardwareMinimo" />
-                        <InfoItem Label="Sistema Operativo" Value="@contratoGenerado.Infraestructura.SistemaOperativo" />
-                        <InfoItem Label="Almacenamiento Local" Value="@contratoGenerado.Infraestructura.AlmacenamientoLocal" />
-                        <InfoItem Label="Conexi�n de Red" Value="@contratoGenerado.Infraestructura.ConexionRed" />
-                        <InfoItem Label="Plugins Revit" Value="@contratoGenerado.Infraestructura.PluginsRevit" />
-                        <InfoItem Label="Software Adicional" Value="@contratoGenerado.Infraestructura.SoftwareAdicional" />
-                    </div>
-                </div>
-            }
-
+            <div class="flex justify-start">
+                <button @onclick="() => SetPaso(4)" class="text-gray-400 hover:text-white text-sm px-4 py-2 rounded-xl hover:bg-gray-800 transition">← Estandares</button>
+            </div>
         </div>
     }
 
 </div>
 
 @code {
-    private string requerimientosEir = string.Empty;
-    private bool isLoading = false;
-    private string? errorMensaje;
-    private PEBContrato? contratoGenerado;
-    private string activeTab = "info";
+private string requerimientosEir = string.Empty;
+private bool isLoading = false;
+private bool isExportingWord = false;
+private string? errorMensaje;
+private PEBContrato? contratoGenerado;
+private int pasoActivo = 0;
+private string activeTab = "info";
+
+// ── Progreso IA (basado en tokens reales via SSE) ────────────────────
+private int progresoValor = 0;
+private string progresoEtapa = string.Empty;
+private string tiempoTranscurrido = "00:00";
+
+private static readonly (int PorcientoMin, string Etapa)[] _etapasNombres =
+{
+    (0,  "🔍 Enviando EIR al modelo de IA..."),
+    (8,  "🧠 Analizando requerimientos ISO 19650..."),
+    (20, "📋 Estructurando secciones del PEB..."),
+    (35, "⚙️  Generando equipo y matriz RACI..."),
+    (50, "📅 Creando hitos y entregables..."),
+    (65, "📐 Aplicando estandares Plan BIM Peru..."),
+    (78, "🔗 Generando reglas QA/QC y auditoria..."),
+    (90, "✅ Finalizando estructura JSON..."),
+};
+
+private void ActualizarEtapa(int pct)
+{
+    string etapa = _etapasNombres[0].Etapa;
+    for (int i = _etapasNombres.Length - 1; i >= 0; i--)
+    {
+        if (pct >= _etapasNombres[i].PorcientoMin) { etapa = _etapasNombres[i].Etapa; break; }
+    }
+    progresoEtapa = etapa;
+}
+
+    private record PasoWizard(int Id, string Icono, string Label);
+    private readonly List<PasoWizard> PasosWizard = new()
+    {
+        new(0, "🤖", "Asistente IA"),
+        new(1, "🏢", "1. Proyecto"),
+        new(2, "👥", "2. Roles"),
+        new(3, "📅", "3. Estrategia"),
+        new(4, "📐", "4. Estandares"),
+        new(5, "⬇️", "5. Generar"),
+    };
 
     private record TabDef(string Key, string Icon, string Label);
-
-    private readonly List<TabDef> tabs = new()
+    private readonly List<TabDef> tabsVista = new()
     {
-        new("info",       "??", "General"),
-        new("objetivos",  "??", "Objetivos BIM"),
-        new("roles",      "??", "Roles RACI"),
-        new("hitos",      "??", "Hitos LOIN"),
-        new("estandares", "??", "Est�ndares"),
-        new("cde",        "??", "CDE"),
-        new("auditoria",  "??", "Auditor�a"),
-        new("infra",      "???", "Infraestructura"),
+        new("info",   "🏢", "Proyecto"),
+        new("equipo", "👥", "Equipo"),
+        new("hitos",  "📅", "Hitos"),
+        new("normas", "📐", "Normas"),
+        new("reglas", "📋", "Reglas QA/QC"),
     };
 
-    private static string RaciColor(string raci) => raci switch
+    private void SetPaso(int paso)
     {
-        "R" => "bg-blue-600/30 text-blue-300",
-        "A" => "bg-red-600/30 text-red-300",
-        "C" => "bg-yellow-600/30 text-yellow-300",
-        "I" => "bg-gray-600/30 text-gray-300",
-        _   => "bg-gray-700/30 text-gray-400"
-    };
+        if (paso > 0 && contratoGenerado is null) return;
+        pasoActivo = paso;
+        errorMensaje = null;
+    }
+
+    private void NuevoPEBManual()
+    {
+        contratoGenerado = new PEBContrato();
+        pasoActivo = 1;
+        errorMensaje = null;
+    }
 
     private async Task ProcesarEir()
     {
@@ -417,29 +946,98 @@
         isLoading = true;
         errorMensaje = null;
         contratoGenerado = null;
+        progresoValor = 0;
+        tiempoTranscurrido = "00:00";
+        ActualizarEtapa(0);
+
+        var inicio = DateTime.Now;
 
         try
         {
-            var respuesta = await Http.PostAsJsonAsync("api/peb/generar", requerimientosEir);
+            var request = new HttpRequestMessage(HttpMethod.Post, "api/peb/stream")
+            {
+                Content = System.Net.Http.Json.JsonContent.Create(requerimientosEir)
+            };
 
-            if (respuesta.IsSuccessStatusCode)
+            using var response = await Http.SendAsync(
+                request, HttpCompletionOption.ResponseHeadersRead);
+
+            if (!response.IsSuccessStatusCode)
             {
-                contratoGenerado = await respuesta.Content.ReadFromJsonAsync<PEBContrato>();
-                activeTab = "info";
+                errorMensaje = $"Error del servidor ({(int)response.StatusCode})";
+                return;
             }
-            else
+
+            using var stream = await response.Content.ReadAsStreamAsync();
+            using var reader = new System.IO.StreamReader(stream);
+
+            string? eventType = null;
+
+            while (!reader.EndOfStream)
             {
-                var detalle = await respuesta.Content.ReadAsStringAsync();
-                errorMensaje = $"Error del servidor ({(int)respuesta.StatusCode}): {detalle}";
+                var line = await reader.ReadLineAsync();
+                if (line is null) break;
+
+                if (line.StartsWith("event: "))
+                {
+                    eventType = line["event: ".Length..].Trim();
+                    continue;
+                }
+
+                if (line.StartsWith("data: "))
+                {
+                    var data = line["data: ".Length..].Trim();
+
+                    if (eventType == "token")
+                    {
+                        try
+                        {
+                            using var doc = System.Text.Json.JsonDocument.Parse(data);
+                            if (doc.RootElement.TryGetProperty("progress", out var prog))
+                            {
+                                progresoValor = prog.GetInt32();
+                                ActualizarEtapa(progresoValor);
+                                tiempoTranscurrido = (DateTime.Now - inicio).ToString(@"mm\:ss");
+                                StateHasChanged();
+                            }
+                        }
+                        catch { /* ignore malformed token events */ }
+                    }
+                    else if (eventType == "done")
+                    {
+                        try
+                        {
+                            var opts = new System.Text.Json.JsonSerializerOptions
+                                { PropertyNameCaseInsensitive = true };
+                            contratoGenerado = System.Text.Json.JsonSerializer
+                                .Deserialize<PEBContrato>(data, opts);
+                            progresoValor = 100;
+                            progresoEtapa = "✅ PEB generado exitosamente";
+                        }
+                        catch (Exception ex)
+                        {
+                            errorMensaje = $"Error al parsear respuesta: {ex.Message}";
+                        }
+                    }
+                    else if (eventType == "error")
+                    {
+                        errorMensaje = $"Error del modelo: {data}";
+                    }
+
+                    eventType = null;
+                }
             }
         }
         catch (Exception ex)
         {
-            errorMensaje = $"Error de conexi�n: {ex.Message}";
+            errorMensaje = $"Error de conexion: {ex.Message}";
+            progresoValor = 0;
+            progresoEtapa = string.Empty;
         }
         finally
         {
             isLoading = false;
+            StateHasChanged();
         }
     }
 
@@ -449,8 +1047,45 @@
 
         var opciones = new JsonSerializerOptions { WriteIndented = true };
         var json = JsonSerializer.Serialize(contratoGenerado, opciones);
-        var nombreArchivo = $"PEB_{contratoGenerado.Proyecto.Replace(" ", "_")}_{DateTime.Now:yyyyMMdd}.json";
+        var id = string.IsNullOrWhiteSpace(contratoGenerado.InfoProyecto.CodigoCui)
+            ? contratoGenerado.InfoProyecto.IdProyecto.Replace(" ", "_")
+            : contratoGenerado.InfoProyecto.CodigoCui;
+        var nombreArchivo = $"PEB_{id}_{DateTime.Now:yyyyMMdd}.json";
 
         await JS.InvokeVoidAsync("descargarArchivo", nombreArchivo, json);
+    }
+
+    private async Task ExportarWord()
+    {
+        if (contratoGenerado is null) return;
+
+        isExportingWord = true;
+        errorMensaje = null;
+        try
+        {
+            var respuesta = await Http.PostAsJsonAsync("api/peb/generar-word", contratoGenerado);
+            if (respuesta.IsSuccessStatusCode)
+            {
+                var bytes = await respuesta.Content.ReadAsByteArrayAsync();
+                var id = string.IsNullOrWhiteSpace(contratoGenerado.InfoProyecto.CodigoCui)
+                    ? contratoGenerado.InfoProyecto.IdProyecto.Replace(" ", "_")
+                    : contratoGenerado.InfoProyecto.CodigoCui;
+                var nombreArchivo = $"PEB_MEF_{id}_{DateTime.Now:yyyyMMdd}.docx";
+                await JS.InvokeVoidAsync("descargarArchivoBytes", nombreArchivo, bytes);
+            }
+            else
+            {
+                var detalle = await respuesta.Content.ReadAsStringAsync();
+                errorMensaje = $"Error generando Word ({(int)respuesta.StatusCode}): {detalle}";
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMensaje = $"Error exportando Word: {ex.Message}";
+        }
+        finally
+        {
+            isExportingWord = false;
+        }
     }
 }

@@ -9,7 +9,7 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 builder.Services.AddScoped(sp => new HttpClient
 {
     BaseAddress = new Uri("https://localhost:7071/"),
-    Timeout = TimeSpan.FromMinutes(5)
+    Timeout = System.Threading.Timeout.InfiniteTimeSpan
 });
 
 await builder.Build().RunAsync();
