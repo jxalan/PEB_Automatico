@@ -1,0 +1,169 @@
+@page "/historial"
+@inject HttpClient Http
+@inject IJSRuntime JS
+@using System.Text.Json
+@using PEB_Automatico.Shared.Models
+
+<PageTitle>Historial de PEBs — ISO 19650</PageTitle>
+
+<div class="min-h-screen bg-gray-950 text-gray-100 p-4 md:p-8">
+
+    <div class="max-w-5xl mx-auto">
+        <div class="mb-6">
+            <h1 class="text-2xl font-bold text-white">?? Historial de Versiones PEB</h1>
+            <p class="text-gray-400 text-sm mt-1">Versiones guardadas en el servidor · ISO 19650-2</p>
+        </div>
+
+        @if (cargando)
+        {
+            <div class="text-center text-gray-400 py-12">
+                <svg class="animate-spin h-8 w-8 text-blue-500 mx-auto mb-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                </svg>
+                <p>Cargando historial...</p>
+            </div>
+        }
+        else if (!string.IsNullOrEmpty(errorMsg))
+        {
+            <div class="bg-red-900/40 border border-red-700 text-red-300 rounded-xl p-4 text-sm">
+                ?? @errorMsg
+            </div>
+        }
+        else if (versiones.Count == 0)
+        {
+            <div class="bg-gray-900 border border-gray-800 rounded-2xl p-12 text-center">
+                <p class="text-4xl mb-3">??</p>
+                <p class="text-gray-400">No hay versiones guardadas todavía.</p>
+                <p class="text-gray-600 text-sm mt-1">Genera un PEB desde la página principal y guárdalo.</p>
+            </div>
+        }
+        else
+        {
+            <div class="bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-gray-800 text-gray-400 uppercase text-xs tracking-widest">
+                            <tr>
+                                <th class="px-4 py-3">Fecha</th>
+                                <th class="px-4 py-3">Proyecto</th>
+                                <th class="px-4 py-3">Revisión</th>
+                                <th class="px-4 py-3">Estado</th>
+                                <th class="px-4 py-3">Modelo IA</th>
+                                <th class="px-4 py-3">Autor</th>
+                                <th class="px-4 py-3 text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var v in versiones)
+                            {
+                                <tr class="border-t border-gray-800 hover:bg-gray-800/40 transition">
+                                    <td class="px-4 py-3 font-mono text-xs text-blue-300">
+                                        @v.FechaGeneracion.ToString("dd/MM/yyyy HH:mm")
+                                    </td>
+                                    <td class="px-4 py-3 text-white font-medium">
+                                        @(v.Contenido?.InfoProyecto?.NombreProyecto ?? v.Contenido?.Proyecto ?? "—")
+                                    </td>
+                                    <td class="px-4 py-3">
+                                        <span class="bg-blue-600/20 text-blue-300 px-2 py-0.5 rounded font-mono text-xs">
+                                            @(string.IsNullOrEmpty(v.CodigoRevision) ? "P01" : v.CodigoRevision)
+                                        </span>
+                                    </td>
+                                    <td class="px-4 py-3">
+                                        @{
+                                            var badgeClass = v.Estado switch
+                                            {
+                                                "Aprobado"     => "bg-green-600/20 text-green-300",
+                                                "Coordinacion" => "bg-yellow-600/20 text-yellow-300",
+                                                _              => "bg-gray-600/20 text-gray-300"
+                                            };
+                                        }
+                                        <span class="@badgeClass px-2 py-0.5 rounded text-xs">
+                                            @(string.IsNullOrEmpty(v.Estado) ? "Preliminar" : v.Estado)
+                                        </span>
+                                    </td>
+                                    <td class="px-4 py-3 text-gray-400 text-xs">@v.ModeloUsado</td>
+                                    <td class="px-4 py-3 text-gray-400 text-xs">@v.Autor</td>
+                                    <td class="px-4 py-3 text-center">
+                                        <div class="flex items-center justify-center gap-2">
+                                            <button @onclick="() => DescargarVersion(v)"
+                                                    class="bg-green-700 hover:bg-green-600 text-white text-xs px-3 py-1.5 rounded-lg transition">
+                                                ?? JSON
+                                            </button>
+                                            <button @onclick="() => ConfirmarEliminar(v.Id)"
+                                                    class="bg-red-700/60 hover:bg-red-700 text-white text-xs px-3 py-1.5 rounded-lg transition">
+                                                ???
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <p class="text-xs text-gray-600 mt-3 text-right">
+                @versiones.Count versión(es) guardada(s)
+            </p>
+        }
+    </div>
+</div>
+
+@code {
+    private List<VersionPEB> versiones = new();
+    private bool cargando = true;
+    private string? errorMsg;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarHistorial();
+    }
+
+    private async Task CargarHistorial()
+    {
+        cargando = true;
+        errorMsg = null;
+        try
+        {
+            var result = await Http.GetFromJsonAsync<List<VersionPEB>>("api/peb/historial");
+            versiones = result ?? new List<VersionPEB>();
+        }
+        catch (Exception ex)
+        {
+            errorMsg = $"Error cargando historial: {ex.Message}";
+            versiones = new List<VersionPEB>();
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private async Task DescargarVersion(VersionPEB v)
+    {
+        var opts = new JsonSerializerOptions { WriteIndented = true };
+        var json = JsonSerializer.Serialize(v, opts);
+        var nombre = $"PEB_{v.CodigoRevision}_{v.FechaGeneracion:yyyyMMdd_HHmmss}.json";
+        await JS.InvokeVoidAsync("descargarArchivo", nombre, json);
+    }
+
+    private async Task ConfirmarEliminar(string id)
+    {
+        var confirmar = await JS.InvokeAsync<bool>("confirm", "¿Eliminar esta versión del historial?");
+        if (!confirmar) return;
+
+        try
+        {
+            var resp = await Http.DeleteAsync($"api/peb/historial/{id}");
+            if (resp.IsSuccessStatusCode)
+                await CargarHistorial();
+            else
+                errorMsg = "No se pudo eliminar la versión.";
+        }
+        catch (Exception ex)
+        {
+            errorMsg = $"Error al eliminar: {ex.Message}";
+        }
+    }
+}

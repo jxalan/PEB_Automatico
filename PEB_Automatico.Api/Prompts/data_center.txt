@@ -1,0 +1,13 @@
+CONTEXTO ADICIONAL — DATA CENTER E INFRAESTRUCTURA CRITICA TI
+Aplica las siguientes consideraciones especificas para proyectos de data center:
+
+- Disciplinas tipicas: ARQ, EST, MEP-ELE (energia critica: UPS/generadores/PDU), MEP-HVAC (precision cooling: CRAC/CRAH/chillers), MEP-TEC (cableado estructurado, fibra, raised floor), SEG (seguridad fisica, CCTV, control de acceso)
+- Clasificacion por niveles: Tier I-IV segun Uptime Institute; indicar tier objetivo del proyecto
+- Usos BIM prioritarios: Coordinacion de racks y rutas de cable, Simulacion termica CFD, Gestion de capacidad (power/cooling), As-built para DCIM (Data Center Infrastructure Management), Planificacion de fases de construccion
+- Software habitual: Revit 2024, AutoCAD MEP, Navisworks, 6SigmaET o FloVENT para CFD, Cadence Reality Digital Twin
+- Formatos: IFC 4 para coordinacion y entrega, COBie para inventario de activos TI criticos
+- Parametros LOI especiales: PDU: circuitos, breakers, capacidad kVA; UPS: capacidad kVA, autonomia min; CRAC: kW frio, caudal m3/h; racks: numero de U, carga max kg/m2
+- Requisitos especiales: PUE objetivo modelado y verificado; rutas redundantes N+1 o 2N modeladas; load testing data incluido en modelo as-built
+- Clasificacion: OmniClass Table 11 (Construction Entities by Function) para data center; Uniclass 2015 para elementos MEP
+- Hitos clave: diseno conceptual + PUE simulado, LOD300 coordinacion racks, LOD350 rutas definitivas, FAT instalaciones criticas, commissioning con modelo actualizado, DCIM integrado
+- Seguridad: acceso CDE con 2FA obligatorio; planos de layout CONFIDENCIAL; NDA requerido para todo el equipo BIM

@@ -4,6 +4,8 @@ using PEB_Automatico.Shared.Models;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using System.Security.Cryptography;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace PEB_Automatico.Api.Controllers
 {
@@ -12,34 +14,51 @@ namespace PEB_Automatico.Api.Controllers
     public class PEBController : ControllerBase
     {
         private readonly IHttpClientFactory _httpClientFactory;
+        private readonly IMemoryCache _cache;
+        private readonly HistorialPEBService _historial;
+        private readonly ColaPEBService _cola;
         private readonly string _ollamaUrl;
-        private readonly string _ollamaModel;
+        private readonly string _promptsDir;
 
-        public PEBController(IHttpClientFactory httpClientFactory, IConfiguration configuration)
+        public PEBController(
+            IHttpClientFactory httpClientFactory,
+            IConfiguration configuration,
+            IMemoryCache cache,
+            HistorialPEBService historial,
+            ColaPEBService cola)
         {
             _httpClientFactory = httpClientFactory;
-            _ollamaUrl   = configuration["Ollama:Url"]   ?? "http://localhost:11434/v1/chat/completions";
-            _ollamaModel = configuration["Ollama:Model"] ?? "llama3.2";
+            _cache    = cache;
+            _historial = historial;
+            _cola     = cola;
+            _ollamaUrl  = configuration["Ollama:Url"] ?? "http://localhost:11434/v1/chat/completions";
+            _promptsDir = Path.Combine(AppContext.BaseDirectory, "Prompts");
         }
 
-        // ?? Endpoint: generar PEB con IA (Ollama) ????????????????????????????
+        // Endpoint: generar PEB con IA (Ollama)
         [HttpPost("generar")]
-        public async Task<ActionResult<PEBContrato>> GenerarPeb([FromBody] string requerimientosEir)
+        public async Task<ActionResult<PEBContrato>> GenerarPeb([FromBody] PEBRequest request)
         {
-            if (string.IsNullOrWhiteSpace(requerimientosEir))
+            if (string.IsNullOrWhiteSpace(request?.TextoEIR))
                 return BadRequest("Los requerimientos EIR no pueden estar vacios.");
+
+            // Cache check
+            var hashEIR = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(request.TextoEIR + request.ModeloIA)));
+            if (_cache.TryGetValue(hashEIR, out PEBContrato? pebCacheado) && pebCacheado is not null)
+                return Ok(pebCacheado);
 
             try
             {
                 var httpClient = _httpClientFactory.CreateClient("ollama");
+                var systemPrompt = await BuildSystemPromptAsync(request.TipoProyecto);
 
                 var requestBody = new
                 {
-                    model = _ollamaModel,
+                    model = request.ModeloIA,
                     messages = new[]
                     {
-                        new { role = "system", content = BuildSystemPrompt() },
-                        new { role = "user",   content = requerimientosEir }
+                        new { role = "system", content = systemPrompt },
+                        new { role = "user",   content = request.TextoEIR }
                     },
                     response_format = new { type = "json_object" },
                     temperature = 0.0
@@ -93,6 +112,7 @@ namespace PEB_Automatico.Api.Controllers
                 if (contratoGenerado is null)
                     return StatusCode(500, "No se pudo deserializar la respuesta del modelo.");
 
+                _cache.Set(hashEIR, contratoGenerado, TimeSpan.FromHours(24));
                 return Ok(contratoGenerado);
             }
             catch (Exception ex)
@@ -101,11 +121,11 @@ namespace PEB_Automatico.Api.Controllers
             }
         }
 
-        // ?? Endpoint SSE: streaming de tokens desde Ollama ????????????????????
+        // Endpoint SSE: streaming de tokens desde Ollama
         [HttpPost("stream")]
-        public async Task StreamPeb([FromBody] string requerimientosEir, CancellationToken cancellationToken)
+        public async Task StreamPeb([FromBody] PEBRequest request, CancellationToken cancellationToken)
         {
-            if (string.IsNullOrWhiteSpace(requerimientosEir))
+            if (string.IsNullOrWhiteSpace(request?.TextoEIR))
             {
                 Response.StatusCode = 400;
                 return;
@@ -118,6 +138,7 @@ namespace PEB_Automatico.Api.Controllers
             await Response.Body.FlushAsync(cancellationToken);
 
             var httpClient = _httpClientFactory.CreateClient("ollama");
+            var systemPrompt = await BuildSystemPromptAsync(request.TipoProyecto);
 
             // Estimated token budget for progress calculation (~2000 tokens for a full PEB)
             const int estimatedTokens = 2000;
@@ -125,11 +146,11 @@ namespace PEB_Automatico.Api.Controllers
 
             var requestBody = new
             {
-                model = _ollamaModel,
+                model = request.ModeloIA,
                 messages = new[]
                 {
-                    new { role = "system", content = BuildSystemPrompt() },
-                    new { role = "user",   content = requerimientosEir }
+                    new { role = "system", content = systemPrompt },
+                    new { role = "user",   content = request.TextoEIR }
                 },
                 response_format = new { type = "json_object" },
                 temperature = 0.0,
@@ -270,8 +291,78 @@ namespace PEB_Automatico.Api.Controllers
             }
         }
 
-        // ?? System prompt ?????????????????????????????????????????????????????
-        private static string BuildSystemPrompt() =>
+        // Endpoint: validación EIR ? PEB (Mejora 1)
+        [HttpPost("validar")]
+        public ActionResult<ValidacionEIR> ValidarEIR([FromBody] ValidarEIRRequest request)
+        {
+            if (string.IsNullOrWhiteSpace(request?.TextoEIR) || request.Peb is null)
+                return BadRequest("Se requiere TextoEIR y Peb.");
+            var resultado = ValidadorEIRService.ValidarCobertura(request.TextoEIR, request.Peb);
+            return Ok(resultado);
+        }
+
+        // Endpoint: encolar trabajo via SignalR (Mejora 6)
+        [HttpPost("encolar")]
+        public async Task<ActionResult<string>> EncolarPeb([FromBody] PEBRequest request)
+        {
+            if (string.IsNullOrWhiteSpace(request?.TextoEIR))
+                return BadRequest("TextoEIR requerido.");
+            var jobId = await _cola.EnviarAsync(request);
+            return Ok(jobId);
+        }
+
+        // Endpoints historial (Mejora 3)
+        [HttpGet("historial")]
+        public async Task<ActionResult<List<VersionPEB>>> ObtenerHistorial()
+            => Ok(await _historial.ObtenerTodos());
+
+        [HttpPost("historial")]
+        public async Task<IActionResult> GuardarVersion([FromBody] VersionPEB version)
+        {
+            if (version is null) return BadRequest();
+            await _historial.Guardar(version);
+            return Ok();
+        }
+
+        [HttpDelete("historial/{id}")]
+        public async Task<IActionResult> EliminarVersion(string id)
+        {
+            var eliminado = await _historial.EliminarPorId(id);
+            return eliminado ? Ok() : NotFound();
+        }
+
+        // Load system prompt from file, concatenating base + type-specific
+        private async Task<string> BuildSystemPromptAsync(TipoProyecto tipo = TipoProyecto.General)
+        {
+            var baseFile = Path.Combine(_promptsDir, "base_iso19650.txt");
+            var basePrompt = System.IO.File.Exists(baseFile)
+                ? await System.IO.File.ReadAllTextAsync(baseFile)
+                : BuildSystemPromptFallback();
+
+            var tipoFile = tipo switch
+            {
+                TipoProyecto.EdificacionResidencial => "edificacion_residencial.txt",
+                TipoProyecto.Infraestructura        => "infraestructura.txt",
+                TipoProyecto.Hospital               => "hospital.txt",
+                TipoProyecto.DataCenter             => "data_center.txt",
+                _                                   => string.Empty
+            };
+
+            if (!string.IsNullOrEmpty(tipoFile))
+            {
+                var tipoPath = Path.Combine(_promptsDir, tipoFile);
+                if (System.IO.File.Exists(tipoPath))
+                {
+                    var tipoPrompt = await System.IO.File.ReadAllTextAsync(tipoPath);
+                    return $"{basePrompt}\n\n{tipoPrompt}";
+                }
+            }
+
+            return basePrompt;
+        }
+
+        // Fallback hardcoded prompt (used only if Prompts/base_iso19650.txt is missing)
+        private static string BuildSystemPromptFallback() =>
             "Eres un BIM Manager Senior certificado ISO 19650-2 y experto en la Estrategia Nacional Plan BIM Peru (MEF, D.S. 329-2020-EF).\n"
           + "Analiza el EIR y genera un PEB completo segun el Formato N° 05 MEF / ISO 19650-2 Anexo A.\n\n"
           + "REGLA ABSOLUTA: Responde EXCLUSIVAMENTE con JSON valido. CERO texto adicional. CERO markdown. Empieza con { y termina con }.\n"
@@ -436,5 +527,11 @@ namespace PEB_Automatico.Api.Controllers
 
             return raw.Trim();
         }
+    }
+
+    public class ValidarEIRRequest
+    {
+        public string TextoEIR { get; set; } = string.Empty;
+        public PEBContrato? Peb { get; set; }
     }
 }

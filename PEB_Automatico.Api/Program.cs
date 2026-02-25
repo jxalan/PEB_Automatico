@@ -19,6 +19,7 @@ builder.Services.AddCors(options =>
 });
 
 // 2. REGISTRAR SERVICIOS
+builder.Services.AddMemoryCache();
 builder.Services.AddControllers();
 builder.Services.AddHttpClient("ollama", client =>
 {
@@ -26,6 +27,10 @@ builder.Services.AddHttpClient("ollama", client =>
 });
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+builder.Services.AddSignalR();
+builder.Services.AddSingleton<PEB_Automatico.Api.Services.HistorialPEBService>();
+builder.Services.AddSingleton<PEB_Automatico.Api.Services.ColaPEBService>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<PEB_Automatico.Api.Services.ColaPEBService>());
 
 var app = builder.Build();
 
@@ -43,5 +48,6 @@ app.UseCors();
 
 app.UseAuthorization();
 app.MapControllers();
+app.MapHub<PEB_Automatico.Api.Hubs.PEBHub>("/hubs/peb");
 
 app.Run();

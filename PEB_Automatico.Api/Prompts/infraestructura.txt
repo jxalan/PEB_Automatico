@@ -1,0 +1,12 @@
+CONTEXTO ADICIONAL — INFRAESTRUCTURA VIAL Y CIVIL
+Aplica las siguientes consideraciones especificas para proyectos de infraestructura:
+
+- Disciplinas tipicas: CIV (civil/vial), EST (estructuras), DRE (drenaje), SEN (senalizacion), SER (servicios afectados)
+- Usos BIM prioritarios: Topografia y DTM, Diseno geometrico 3D, Coordinacion con servicios enterrados, Mediciones de movimiento de tierras, Planificacion 4D de fases, As-built para sistema de gestion vial
+- Software habitual: Autodesk Civil 3D 2024, Bentley OpenRoads Designer, Navisworks, InfraWorks
+- Formatos de intercambio: LandXML 1.2 para geometria de trazado, IFC 4x1 (IFC Alignment) para infraestructura lineal, Shapefile/GeoJSON para capas GIS
+- Sistema de referencia obligatorio: UTM con datum correspondiente al pais, altimetria sobre nivel del mar
+- Niveles LOD: 300 proyecto basico, 350 proyecto de construccion, 500 as-built verificado
+- Requisitos especiales: DTM con malla 0.5m y tolerancia +/-5cm, interferencias con servicios enterrados documentadas
+- Hitos clave: BEP inicial, DTM + LOD200, LOD350 construccion, actualizaciones mensuales as-built, entrega final GIS
+- Clasificacion: Uniclass 2015 Ss (Systems) para infraestructura lineal

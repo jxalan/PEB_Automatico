@@ -1,0 +1,98 @@
+================================================================================
+EXCHANGE INFORMATION REQUIREMENTS (EIR)
+PROYECTO: EDIFICIO RESIDENCIAL LAS COLINAS — BLOQUE A y B
+REFERENCIA: EIR-RES-2024-001 | REVISIÓN: P02 | FECHA: 15/03/2024
+CLIENTE: PROMOTORA MEDITERRÁNEO S.A.
+================================================================================
+
+1. INFORMACIÓN GENERAL DEL PROYECTO
+Nombre del proyecto   : Edificio Residencial Las Colinas — Bloques A y B
+Promotor / Cliente    : Promotora Mediterráneo S.A.
+Dirección obra        : Calle Sierra Nevada 45, 28034 Madrid, España
+Tipología             : Edificación residencial plurifamiliar
+Superficie total      : 8.400 m² construidos (4.200 m² por bloque)
+Número de viviendas   : 48 unidades (24 por bloque), 2 plantas de sótano
+Presupuesto estimado  : 6.200.000 EUR
+Fecha inicio obra     : 01/09/2024
+Fecha entrega prevista: 30/06/2026
+Código CDE del proyecto: MED-RES-2024-LCO
+
+2. PROPÓSITO Y USOS BIM REQUERIDOS
+USOS OBLIGATORIOS:
+- Coordinación de diseño multidisciplinar (arquitectura, estructura, MEP)
+- Detección y resolución de interferencias (clash detection)
+- Mediciones y presupuesto (quantity takeoff) para control de costes
+- Planificación 4D vinculada al programa de obra
+- Gestión de activos para comunidad de propietarios (Asset Management)
+
+USOS DESEABLES:
+- Simulación energética basada en modelo BIM (IDA ICE o EnergyPlus)
+- Visualización y renders para marketing y ventas
+
+3. ENTREGABLES BIM Y FORMATOS DE INTERCAMBIO
+Modelos requeridos:
+- Modelo arquitectónico (ARQ): Autodesk Revit 2024 (.rvt)
+- Modelo estructural (EST): Autodesk Revit 2024 (.rvt) o Tekla Structures
+- Modelo MEP instalaciones (MEP): Autodesk Revit 2024 (.rvt)
+- Modelo federado de coordinación: Autodesk Navisworks Manage (.nwf)
+
+Formatos de intercambio obligatorios:
+- IFC 2x3 para coordinación entre disciplinas
+- IFC 4 para entrega final al cliente y gestión de activos
+- COBie (UK formato .xlsx) en entrega final para O&M
+- PDF para documentación contractual y aprobaciones
+
+Nomenclatura: [Cliente]-[Proyecto]-[Disciplina]-[Tipo]-[Zona]-[Rev]
+Ejemplo: MED-LCO-ARQ-MOD-BLOQ_A-C01.rvt
+
+4. NIVELES DE INFORMACIÓN REQUERIDOS (LOD / LOI)
+Fase diseño básico      : LOD 200
+Fase licitación         : LOD 350
+Fase construcción       : LOD 400
+Entrega final (as-built): LOD 500
+Clasificación Uniclass 2015 obligatoria en todos los elementos
+LOI mínimo: Fabricante, modelo, número de serie (equipos MEP), garantía, mantenimiento preventivo
+
+5. COMMON DATA ENVIRONMENT (CDE)
+Plataforma CDE : Autodesk BIM 360 Docs
+Código proyecto: MED-RES-2024-LCO
+Estados: Work In Progress (WIP), Shared, Published, Archived
+Ciclo de publicación: mensual (día 1 de cada mes)
+Administrador CDE: BIM Manager designado por contratista principal
+
+6. RESPONSABILIDADES BIM
+- BIM Manager (BM): Responsable global de la estrategia BIM del proyecto
+- BIM Coordinator (BC): Coordinación técnica entre disciplinas, gestión del CDE, clash detection mensual
+- BIM Modeler ARQ: Modelado y mantenimiento del modelo arquitectónico
+- BIM Modeler EST: Modelado y mantenimiento del modelo estructural
+- BIM Modeler MEP: Modelado y mantenimiento del modelo de instalaciones
+- BIM Information Manager (cliente): Punto de recepción y validación de entregables
+
+7. HITOS DE ENTREGA BIM
+Hito 1 | 30/09/2024 | Modelos LOD 200 disciplinas ARQ y EST para revisión cliente
+Hito 2 | 15/12/2024 | Modelos LOD 300 federados + primer informe clash detection
+Hito 3 | 28/02/2025 | Modelos LOD 350 para licitación + planificación 4D
+Hito 4 | 30/06/2025 | Modelos LOD 400 disciplinas para inicio de obra
+Hito 5 | 15/05/2026 | Modelos as-built LOD 500 + COBie para entrega a comunidad
+
+8. ESTÁNDARES Y CLASIFICACIÓN
+- ISO 19650-1 e ISO 19650-2: Obligatorio en todos los procesos
+- UNE-EN ISO 19650-2: Adaptación española aplicable
+- Uniclass 2015: Clasificación de todos los elementos del modelo
+- NBS Chorus: Especificaciones técnicas vinculadas al modelo
+- buildingSMART IFC: Implementación certificada requerida
+
+9. CRITERIOS DE ACEPTACIÓN
+- Modelos con más de 50 interferencias duras (hard clashes) no resueltas: RECHAZADO
+- Archivos IFC que no superen validación en Solibri Model Checker: RECHAZADO
+- Elementos sin clasificación Uniclass 2015: RECHAZADO
+- Nomenclatura de archivos que no siga el estándar: RECHAZADO
+
+10. SEGURIDAD Y PRIVACIDAD DE LA INFORMACIÓN
+- Toda la información del proyecto es CONFIDENCIAL
+- Los modelos no deben contener datos personales de compradores de viviendas
+- Retención de datos: 10 años tras entrega de obra según normativa española
+
+================================================================================
+FIN DEL DOCUMENTO — EIR-RES-2024-001 — Rev P02
+================================================================================

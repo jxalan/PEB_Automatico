@@ -15,4 +15,10 @@
     <ProjectReference Include="..\PEB_Automatico.Shared\PEB_Automatico.Shared.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Include="Prompts\*.txt">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
 </Project>

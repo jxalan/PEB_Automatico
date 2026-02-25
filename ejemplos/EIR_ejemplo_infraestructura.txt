@@ -1,0 +1,101 @@
+================================================================================
+EXCHANGE INFORMATION REQUIREMENTS (EIR)
+PROYECTO: AMPLIACIÓN VIAL CORREDOR NORTE — TRAMO 3 (KM 14+200 A KM 22+800)
+REFERENCIA: EIR-INF-2024-003 | REVISIÓN: C01 | FECHA: 10/04/2024
+CLIENTE: MINISTERIO DE TRANSPORTES — DIRECCIÓN GENERAL DE CARRETERAS
+================================================================================
+
+1. INFORMACIÓN GENERAL DEL PROYECTO
+Nombre del proyecto   : Ampliación Vial Corredor Norte — Tramo 3
+Organismo contratante : Ministerio de Transportes, Movilidad y Agenda Urbana
+Unidad gestora        : Dirección General de Carreteras — Demarcación Centro
+Ubicación             : Comunidad de Madrid — KM 14+200 a KM 22+800 (N-320A)
+Longitud del tramo    : 8,6 km
+Tipología de obra     : Infraestructura vial — ampliación a doble calzada
+Presupuesto base lic. : 48.700.000 EUR (IVA incluido)
+Plazo de ejecución    : 36 meses desde acta de replanteo
+Código expediente     : MITT-DGC-CN-T3-2024
+
+2. PROPÓSITO Y CONTEXTO BIM
+El Ministerio exige el uso de metodología BIM conforme a ISO 19650-2 y Orden Circular 40/2019.
+
+USOS BIM OBLIGATORIOS:
+[U01] Topografía y replanteo digital — modelo de terreno existente (DTM)
+[U02] Diseño geométrico 3D de trazado (alineaciones, perfiles, secciones)
+[U03] Coordinación de diseño multidisciplinar (carretera, drenaje, estructuras)
+[U04] Detección de interferencias con servicios existentes enterrados
+[U05] Mediciones automatizadas desde modelo (movimiento de tierras, firmes)
+[U06] Planificación 4D de fases constructivas y desviaciones de tráfico
+[U07] Modelo as-built para transferencia a sistema de gestión de carreteras
+
+3. SOFTWARE Y FORMATOS
+Software autorizado:
+- Autodesk Civil 3D 2024 (trazado, plataforma, drenaje)
+- Autodesk Revit 2024 (estructuras: pasos inferiores, muros)
+- Bentley OpenRoads Designer (alternativa aceptada para trazado)
+- Autodesk Navisworks Manage (federación y clash detection)
+- InfraWorks 2024 (visualización y planificación 4D)
+
+Formatos de intercambio:
+- LandXML 1.2: Intercambio de geometría de trazado y DTM
+- IFC 4x1 (IFC Alignment): Modelos de infraestructura lineal
+- IFC 2x3: Modelos de estructuras para coordinación
+- Shapefile / GeoJSON: Capas GIS de interferencias y servicios
+- PDF/A: Documentación técnica de entrega oficial
+
+Sistema de referencia:
+- Proyección: ETRS89 UTM Zona 30N (EPSG:25830)
+- Precisión mínima DTM: Malla 0,5m x 0,5m con tolerancia ±5cm
+
+4. NIVELES DE INFORMACIÓN (LOD/LOI)
+Proyecto básico        : LOD 300
+Proyecto de construcción: LOD 350
+Fase ejecución obra    : LOD 400
+Recepción provisional  : LOD 500 — As-built verificado topográficamente
+
+LOI específicos:
+- Firmes y pavimentos: Tipo de mezcla, espesor, CBR base, fecha ejecución
+- Obras de drenaje: Diámetro, material, pendiente, coordenadas de pozos
+- Estructuras: Número de vigas, luz, canto, fecha hormigonado, resistencia
+- Servicios afectados: Tipo, titular, coordenadas trazado, profundidad
+
+5. COMMON DATA ENVIRONMENT (CDE)
+Plataforma CDE: Autodesk BIM 360 Docs (contratada por el Ministerio)
+Estados de revisión: S0-WIP, S1-Shared Coordination, S2-Shared Information, S3-For Approval, S4-Published, S5-Archived
+Frecuencia publicación durante diseño: cada 30 días naturales
+Frecuencia publicación durante obra: cada 15 días naturales
+
+6. RESPONSABILIDADES Y ORGANIZACIÓN BIM
+BIM Manager (contratista): Interlocutor único con la DGC para BIM
+BIM Coordinator (carretera): Coordinación modelo vial y topografía
+BIM Coordinator (estructuras): Coordinación modelos de OD/OP y muros
+BIM Modeler Civil 3D: Modelado de trazado, plataforma y drenaje
+BIM Modeler Revit: Modelado de estructuras
+BIM Information Manager (DGC): Receptor y validador de entregables BIM
+
+7. HITOS DE ENTREGA BIM
+Hito M0 | +30 días  | BEP/PEB preliminar para aprobación DGC
+Hito M1 | +90 días  | DTM levantamiento topo + modelo carretera LOD 200
+Hito M2 | +180 días | Modelos LOD 300 todas las disciplinas + informe clash
+Hito M3 | +270 días | Modelos LOD 350 proyecto construcción completo
+Hito M4 | mensual   | Actualización modelos as-built durante fase obra
+Hito M5 | Recepción | Modelo LOD 500 as-built + entrega GIS actualizado
+
+8. REQUISITOS ESPECIALES — SERVICIOS EXISTENTES
+Interferencias con gasoducto DN500 Naturgy, línea 220kV REE, fibra óptica Telefónica, colector EMTMESA.
+Tolerancia mínima en modelos de servicios: ±25cm.
+Interferencias con separación libre menor de 1,0m: reportar como hard clashes.
+
+9. CRITERIOS DE ACEPTACIÓN Y PENALIZACIONES
+- Retraso en publicación del BEP inicial (>15 días): 0,05% del presupuesto/día
+- Modelos que no superen validación IFC en Solibri: rechazo hasta corrección
+- DTM con precisión inferior a la especificada: repetición del levantamiento
+
+10. ESTÁNDARES
+- ISO 19650-1 e ISO 19650-2
+- Uniclass 2015 Ss para infraestructura lineal
+- IFC Alignment para modelos de carretera
+
+================================================================================
+FIN DEL DOCUMENTO — EIR-INF-2024-003 — Rev C01
+================================================================================

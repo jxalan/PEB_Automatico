@@ -1,0 +1,13 @@
+CONTEXTO ADICIONAL — HOSPITAL Y EDIFICACION SANITARIA
+Aplica las siguientes consideraciones especificas para proyectos hospitalarios:
+
+- Disciplinas tipicas: ARQ, EST, HVAC (climatizacion salas limpias), ELE (BT/MT), GAS (gases medicinales: O2/N2O/aire/vacio), FON (fontaneria), TEC (voz y datos / BMS), EQP (equipamiento medico fijo)
+- Usos BIM prioritarios (CRITICOS): Coordinacion multidisciplinar ARQ+EST+MEP+GAS, Clash detection semanal en diseno y quincenal en obra, Quantity takeoff, Planificacion 4D, As-built para GMAO, Simulacion de flujos clinicos
+- Software habitual: Revit 2024 (obligatorio para ARQ/EST/MEP), Navisworks Manage, Solibri Model Checker, Autodesk BIM 360
+- Formatos: IFC 2x3 coordinacion, IFC 4 entrega final, COBie 2.4 (.xlsx) OBLIGATORIO para GMAO
+- Clasificacion OBLIGATORIA: Uniclass 2015 en todos los elementos sin excepcion; codigos de espacio clinico del cliente
+- LOI especial para COBie: fabricante, modelo, serie, garantia, mantenimiento preventivo de TODOS los equipos
+- Areas criticas requieren LOD 400 desde proyecto: quirofanos, UCI, urgencias, salas hibridas
+- Requisitos de seguridad: VPN para acceso CDE, sin datos clinicos en modelos, retencion 25 anios
+- Hitos clave: BEP aprobado (+21 dias), LOD200 disciplinas, LOD300 + clash critico, LOD350 licitacion, LOD400 instalaciones criticas, As-built LOD500 + COBie, formacion GMAO
+- Acreditacion requerida: BIM Manager con minimo 3 proyectos hospitalarios o certificacion BIM Level 2

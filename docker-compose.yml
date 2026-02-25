@@ -1,0 +1,30 @@
+version: '3.8'
+services:
+  ollama:
+    image: ollama/ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - capabilities: [gpu]
+
+  api:
+    build:
+      context: .
+      dockerfile: PEB_Automatico.Api/Dockerfile
+    ports:
+      - "7071:8080"
+    environment:
+      - Ollama__Url=http://ollama:11434/v1/chat/completions
+    depends_on:
+      - ollama
+    volumes:
+      - peb_historial:/app/historial
+
+volumes:
+  ollama_data:
+  peb_historial:

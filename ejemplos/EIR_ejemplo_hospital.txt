@@ -1,0 +1,127 @@
+================================================================================
+EXCHANGE INFORMATION REQUIREMENTS (EIR)
+PROYECTO: NUEVO HOSPITAL COMARCAL VALL VERDA — FASE 1 (BLOQUE ASISTENCIAL)
+REFERENCIA: EIR-HSP-2024-007 | REVISIÓN: C02 | FECHA: 22/05/2024
+CLIENTE: SERVEI CATALÀ DE LA SALUT (CATSALUT) — GENERALITAT DE CATALUNYA
+================================================================================
+
+1. INFORMACIÓN GENERAL DEL PROYECTO
+Nombre del proyecto   : Nou Hospital Comarcal Vall Verda — Fase 1
+Organismo promotor    : Servei Català de la Salut (CatSalut)
+Entidad gestora       : Institut Català de la Salut (ICS)
+Ubicación             : Avinguda de la Salut s/n, 08500 Vic, Barcelona
+Tipología             : Hospital de tercer nivel — 320 camas
+Superficie construida : 42.000 m²
+Presupuesto Fase 1    : 87.400.000 EUR
+Plazo de ejecución    : 48 meses
+Inicio estimado obras : 01/02/2025
+Apertura prevista     : 01/02/2029
+Código de proyecto    : ICS-HSP-VALLV-F1-2024
+
+2. ALCANCE Y CONTEXTO BIM
+El modelo BIM será la fuente de verdad para:
+a) Coordinación de diseño durante proyecto y obra
+b) Commissioning de instalaciones críticas
+c) Alimentación del sistema GMAO (Gestión de Mantenimiento Asistido por Ordenador) ICS
+
+USOS BIM CRÍTICOS:
+[C01] Coordinación multidisciplinar ARQ + EST + MEP + instalaciones especiales
+[C02] Clash detection semanal durante fase de diseño y quincenal en obra
+[C03] Quantity takeoff para control económico mensual
+[C04] Planificación 4D fases constructivas (obra viva + áreas operativas)
+[C05] Modelo as-built completo para transferencia a GMAO del ICS
+[C06] Simulación de flujos de trabajo clínico (patient flow) en áreas críticas
+
+USOS BIM IMPORTANTES:
+[I01] Modelado LOI completo para inventario de activos hospitalarios
+[I02] Integración con sistema BMS (Johnson Controls Metasys)
+[I03] Modelo de evacuación y seguridad contra incendios
+
+3. DISCIPLINAS Y SOFTWARE REQUERIDO
+Modelos por disciplina:
+- Arquitectura (ARQ): Autodesk Revit 2024 — obligatorio
+- Estructura (EST): Autodesk Revit 2024 o Tekla Structures 2024
+- Mecánica HVAC (MEC): Autodesk Revit MEP 2024 — obligatorio
+- Electricidad BT/MT (ELE): Autodesk Revit MEP 2024 — obligatorio
+- Fontanería y saneamiento: Autodesk Revit MEP 2024 — obligatorio
+- Gases medicinales (GAS): Autodesk Revit MEP 2024 — obligatorio (O2, N2O, aire medicinal, vacío, CO2)
+- Equipamiento médico (EQP): Autodesk Revit 2024 — obligatorio desde LOD 300
+
+Herramientas de coordinación:
+- Federación y clash detection: Autodesk Navisworks Manage 2024
+- Revisión y validación: Solibri Model Checker (licencia ICS)
+- Gestión documental CDE: Autodesk BIM 360 Docs (licencia CatSalut)
+
+Formatos de intercambio:
+- IFC 2x3: Coordinación entre disciplinas durante diseño y obra
+- IFC 4: Entrega final as-built para integración con GMAO
+- COBie 2.4 (formato .xlsx): Datos de activos para GMAO — OBLIGATORIO entrega final
+- BCF 2.1: Gestión de incidencias y comentarios entre disciplinas
+
+4. NIVELES DE INFORMACIÓN (LOD / LOI)
+Anteproyecto        : LOD 200
+Proyecto básico     : LOD 300
+Proyecto ejecución  : LOD 350
+Para fabricación    : LOD 400 (instalaciones críticas)
+As-built / O&M      : LOD 500 — TODOS los sistemas
+
+LOI mínimos para COBie (entrega final):
+- Equipos HVAC: Fabricante, modelo, nº serie, potencia, caudal, filtros, acceso mantenimiento, garantía
+- Gases medicinales: Tipo de gas, presión nominal, trazado completo, válvulas de sectorización
+- Grupos electrógenos: Potencia, combustible, autonomía, banco de baterías
+- Equipamiento médico fijo: Código CMDB ICS, tipo de anclaje, conexiones MEP
+
+Clasificación obligatoria: Uniclass 2015 — todos los elementos sin excepción
+
+5. COMMON DATA ENVIRONMENT (CDE)
+Plataforma: Autodesk BIM 360 Docs
+Administrador CDE: ICS Tecnologia — bim@ics.gencat.cat
+Código proyecto BIM 360: ICS-VALLV-F1-2024
+Estados publicación (nomenclatura ICS): WIP, SHR, REV, APP, ARC
+Ciclo publicación diseño: cada 21 días | Ciclo publicación obra: cada 14 días
+
+6. ORGANIZACIÓN BIM Y RESPONSABILIDADES
+Roles obligatorios (contratista):
+- BIM Manager: Director estrategia BIM. Mínimo 5 años experiencia en proyectos sanitarios.
+- BIM Coordinator MEP: Especialista coordinación instalaciones hospitalarias
+- BIM Coordinator ARQ/EST: Coordinación entre arquitectura y estructura
+- BIM Modeler ARQ (x2), BIM Modeler MEP (x3: HVAC/ELE/GAS), BIM Modeler EQP
+
+Roles cliente (ICS / CatSalut):
+- BIM Information Manager (ICS): Validación final de entregables
+- Responsable GMAO (ICS): Validación de datos COBie para GMAO
+
+Acreditación requerida: Certificación BIM Level 2 (BSI/BRE) o 3 proyectos hospitalarios BIM finalizados
+
+7. HITOS DE ENTREGA BIM
+Hito H0 | +21 días tras firma   | BEP definitivo aprobado por ICS
+Hito H1 | +60 días              | Plan de ejecución BIM fase diseño aprobado
+Hito H2 | +120 días             | Modelos LOD 200 todas las disciplinas
+Hito H3 | +240 días             | Modelos LOD 300 + 1er clash report crítico
+Hito H4 | +365 días             | Modelos LOD 350 para licitación especialidades
+Hito H5 | Inicio obra           | Modelos LOD 400 instalaciones críticas
+Hito H6 | Quincenal en obra     | Actualización modelos + informe clash
+Hito H7 | Recepción provisional | Modelos as-built LOD 500 + COBie completo
+Hito H8 | +30 días recepción    | Formación equipo GMAO ICS sobre modelo
+
+8. ÁREAS CRÍTICAS (LOD 400 desde proyecto)
+- Bloque quirúrgico (6 quirófanos + 2 híbridos): gases medicinales, HVAC flujo laminar, UPS <0.5s
+- UCI Polivalente (30 camas): cabeceras individuales con tomas gas/electricidad/datos
+- Urgencias: circuito sucio/limpio modelado, acceso ambulancias gálibo 4,5m
+
+9. ESTÁNDARES
+- ISO 19650-1 e ISO 19650-2
+- Uniclass 2015 en todos los elementos
+- COBie 2.4 obligatorio en entrega final
+
+10. SEGURIDAD DE LA INFORMACIÓN
+- Clasificación: CONFIDENCIAL — Datos de infraestructura crítica sanitaria
+- Sin datos clínicos de pacientes en ningún caso
+- Obligatorio uso de VPN para acceso remoto al CDE
+- Retención de datos: mínimo 25 años
+- Plan de contingencia BIM obligatorio (copia de seguridad diaria del CDE)
+
+================================================================================
+FIN DEL DOCUMENTO — EIR-HSP-2024-007 — Rev C02
+DOCUMENTO CONFIDENCIAL — CATSALUT / ICS — USO RESTRINGIDO
+================================================================================

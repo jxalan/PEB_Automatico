@@ -37,6 +37,8 @@ namespace PEB_Automatico.Shared.Models
     // ── Sección A1: Datos de la Inversión (MEF: CUI, nombre, ubicación) ───────
     public class InformacionProyecto
     {
+        public NivelConfianza Confianza { get; set; } = NivelConfianza.Media;
+        public string MotivoConfianza { get; set; } = string.Empty;
         public string CodigoCui { get; set; } = string.Empty;
         public string IdProyecto { get; set; } = string.Empty;
         public string NombreProyecto { get; set; } = string.Empty;
@@ -87,6 +89,8 @@ namespace PEB_Automatico.Shared.Models
     // ── Sección B1: Objetivos y Usos BIM (Guía Nacional BIM) ─────────────────
     public class ObjetivoBim
     {
+        public NivelConfianza Confianza { get; set; } = NivelConfianza.Media;
+        public string MotivoConfianza { get; set; } = string.Empty;
         public string Prioridad { get; set; } = string.Empty;
         public string UsoBim { get; set; } = string.Empty;
         public string Descripcion { get; set; } = string.Empty;
@@ -99,6 +103,8 @@ namespace PEB_Automatico.Shared.Models
     // ── Sección B2: Hitos de Entrega con LOIN ────────────────────────────────
     public class HitoEntrega
     {
+        public NivelConfianza Confianza { get; set; } = NivelConfianza.Media;
+        public string MotivoConfianza { get; set; } = string.Empty;
         public string Nombre { get; set; } = string.Empty;
         public string Fecha { get; set; } = string.Empty;
         public string Fase { get; set; } = string.Empty;
@@ -133,6 +139,8 @@ namespace PEB_Automatico.Shared.Models
     // ── Sección C1: Normas de Información ────────────────────────────────────
     public class NormasInformacion
     {
+        public NivelConfianza Confianza { get; set; } = NivelConfianza.Media;
+        public string MotivoConfianza { get; set; } = string.Empty;
         // Nomenclatura ISO 19650-2 §7.4
         public string PatronNomenclatura { get; set; } = string.Empty;
         public string EjemploNomenclatura { get; set; } = string.Empty;

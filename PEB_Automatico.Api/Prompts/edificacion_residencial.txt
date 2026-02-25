@@ -1,0 +1,12 @@
+CONTEXTO ADICIONAL — EDIFICACION RESIDENCIAL
+Aplica las siguientes consideraciones especificas para proyectos de edificacion residencial:
+
+- Disciplinas tipicas: ARQ (arquitectura), EST (estructura), MEP (mecanica, electrica, plomeria)
+- Usos BIM prioritarios: Coordinacion 3D, Deteccion de Interferencias, Planificacion 4D, Presupuesto 5D
+- Niveles LOD recomendados: LOD 200 anteproyecto, LOD 300 proyecto basico, LOD 350 licitacion, LOD 400 construccion, LOD 500 as-built
+- Clasificacion recomendada: Uniclass 2015 para elementos arquitectonicos y MEP
+- Software habitual: Revit 2024, Navisworks Manage, Autodesk Construction Cloud
+- Formato IFC recomendado: IFC 2x3 para coordinacion, IFC 4 para entrega final con datos O&M
+- COBie obligatorio en entrega final para datos de mantenimiento a propietarios
+- Requisitos tipicos: planos de viviendas, cuadro de acabados, certificacion energetica
+- Hitos clave: diseno esquematico, anteproyecto, proyecto ejecutivo, inicio obra, recepcion
