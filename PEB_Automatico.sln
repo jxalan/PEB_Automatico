@@ -5,11 +5,11 @@ VisualStudioVersion = 17.14.37012.4 d17.14
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PEB_Automatico.Shared", "PEB_Automatico.Shared\PEB_Automatico.Shared.csproj", "{10AFC461-5FC8-4368-B329-EBAAFBBC18F7}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PEB_Automatico.RevitAddin", "PEB_Automatico.RevitAddin\PEB_Automatico.RevitAddin.csproj", "{0D2FCF00-257B-4533-9417-0A01BD122838}"
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PEB_Automatico.Api", "PEB_Automatico.Api\PEB_Automatico.Api.csproj", "{C1BFBE2E-39A6-475C-A3F1-764FEEA2B207}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PEB_Automatico.Web", "PEB_Automatico.Web\PEB_Automatico.Web.csproj", "{DD99D90B-5F65-4A61-92F8-3F7F28340451}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PEB_Automatico.RevitAddin", "PEB_Automatico.RevitAddin\PEB_Automatico.RevitAddin.csproj", "{C7A707AD-1317-4A82-AC8B-A31B7DCE5637}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -21,10 +21,6 @@ Global
 		{10AFC461-5FC8-4368-B329-EBAAFBBC18F7}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{10AFC461-5FC8-4368-B329-EBAAFBBC18F7}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{10AFC461-5FC8-4368-B329-EBAAFBBC18F7}.Release|Any CPU.Build.0 = Release|Any CPU
-		{0D2FCF00-257B-4533-9417-0A01BD122838}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{0D2FCF00-257B-4533-9417-0A01BD122838}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{0D2FCF00-257B-4533-9417-0A01BD122838}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{0D2FCF00-257B-4533-9417-0A01BD122838}.Release|Any CPU.Build.0 = Release|Any CPU
 		{C1BFBE2E-39A6-475C-A3F1-764FEEA2B207}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{C1BFBE2E-39A6-475C-A3F1-764FEEA2B207}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{C1BFBE2E-39A6-475C-A3F1-764FEEA2B207}.Release|Any CPU.ActiveCfg = Release|Any CPU
@@ -33,6 +29,10 @@ Global
 		{DD99D90B-5F65-4A61-92F8-3F7F28340451}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{DD99D90B-5F65-4A61-92F8-3F7F28340451}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{DD99D90B-5F65-4A61-92F8-3F7F28340451}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C7A707AD-1317-4A82-AC8B-A31B7DCE5637}.Debug|Any CPU.ActiveCfg = Debug R21|Any CPU
+		{C7A707AD-1317-4A82-AC8B-A31B7DCE5637}.Debug|Any CPU.Build.0 = Debug R21|Any CPU
+		{C7A707AD-1317-4A82-AC8B-A31B7DCE5637}.Release|Any CPU.ActiveCfg = Release R21|Any CPU
+		{C7A707AD-1317-4A82-AC8B-A31B7DCE5637}.Release|Any CPU.Build.0 = Release R21|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

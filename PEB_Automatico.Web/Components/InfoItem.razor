@@ -1,0 +1,18 @@
+<div class="peb-info-item">
+    <p class="text-xs text-gray-400 uppercase tracking-widest mb-1">@Label</p>
+    <p class="text-sm font-medium text-white break-words">
+        @if (string.IsNullOrWhiteSpace(Value))
+        {
+            <span class="text-gray-500">-</span>
+        }
+        else
+        {
+            @Value
+        }
+    </p>
+</div>
+
+@code {
+    [Parameter] public string Label { get; set; } = string.Empty;
+    [Parameter] public string? Value { get; set; }
+}

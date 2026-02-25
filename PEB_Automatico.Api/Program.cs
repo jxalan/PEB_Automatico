@@ -1,15 +1,28 @@
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// 1. CONFIGURAR CORS (Permisos para la Web)
+builder.Services.AddCors(options =>
+{
+    options.AddDefaultPolicy(policy =>
+    {
+        policy.AllowAnyOrigin()
+              .AllowAnyMethod()
+              .AllowAnyHeader();
+    });
+});
 
+// 2. REGISTRAR SERVICIOS
 builder.Services.AddControllers();
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
+builder.Services.AddHttpClient("ollama", client =>
+{
+    client.Timeout = TimeSpan.FromMinutes(5);
+});
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// 3. CONFIGURAR EL PIPELINE (El orden importa)
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -18,8 +31,10 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-app.UseAuthorization();
+// ACTIVAR CORS (Debe ir antes de UseAuthorization)
+app.UseCors();
 
+app.UseAuthorization();
 app.MapControllers();
 
 app.Run();

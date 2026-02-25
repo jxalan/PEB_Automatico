@@ -1,0 +1,15 @@
+﻿<RevitAddIns>
+    <AddIn Type="Application">
+        <Name>PEB_Automatico.RevitAddin</Name>
+        <Assembly>PEB_Automatico.RevitAddin\PEB_Automatico.RevitAddin.dll</Assembly>
+        <AddInId>A3E47F2B-EA68-4D7C-9AFC-5BD686B291DD</AddInId>
+        <FullClassName>PEB_Automatico.RevitAddin.Application</FullClassName>
+        <VendorId>Development</VendorId>
+        <VendorDescription></VendorDescription>
+        <VendorEmail></VendorEmail>
+    </AddIn>
+    <ManifestSettings>
+        <UseRevitContext>False</UseRevitContext>
+        <ContextName>PEB_Automatico.RevitAddin</ContextName>
+    </ManifestSettings>
+</RevitAddIns>
