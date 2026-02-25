@@ -1,4 +1,4 @@
-CONTEXTO ADICIONAL � EDIFICACION RESIDENCIAL
+﻿CONTEXTO ADICIONAL — EDIFICACION RESIDENCIAL
 Aplica las siguientes consideraciones especificas para proyectos de edificacion residencial:
 
 - Disciplinas tipicas: ARQ (arquitectura), EST (estructura), MEP (mecanica, electrica, plomeria)

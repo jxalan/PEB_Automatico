@@ -14,6 +14,10 @@ Las siguientes instrucciones **nunca deben usarse** en respuestas de Copilot par
 |---|---|---|
 | `Get-ChildItem -Path` | Genera salida de consola no manejable en el contexto de edición | Usar `file_search` o `get_files_in_project` |
 | `Set-Content -Path` | Puede sobreescribir archivos sin control de encoding | Usar `replace_string_in_file` o `create_file` |
+| `$path = ...` (variable PowerShell para rutas de archivo) | Antecede comandos de edición de archivos prohibidos | No usar variables de ruta en terminal — usar rutas directas solo en comandos permitidos |
+| `$Content = ...` (variable PowerShell con contenido de archivo) | Se usa para sobreescribir archivos via `Set-Content`, con riesgo de pérdida de encoding | Usar `replace_string_in_file` o `create_file` — nunca capturar contenido en variable para reescribir |
+| `[System.IO.File]::WriteAllText(...)` / `[System.IO.File]::WriteAllLines(...)` | Llamadas .NET directas desde PowerShell que sobreescriben archivos sin garantía de encoding UTF-8 BOM | Usar `replace_string_in_file` o `create_file` |
+| `[System.IO.File]::ReadAllText(...)` en terminal para edición | Lectura de archivo en terminal seguida de modificación y reescritura — patrón de edición prohibido | Usar `get_file` para leer y `replace_string_in_file` para editar |
 | Cualquier comando PowerShell para **editar** archivos | Riesgo de pérdida de encoding UTF-8 BOM | Usar siempre las herramientas de edición del IDE |
 
 > ?? El uso de la terminal (`run_command_in_terminal`) está **permitido solo** para:
@@ -82,6 +86,7 @@ Todos los archivos del proyecto deben usar **UTF-8 con firma (BOM)**:
 - Incluir siempre **mínimo 3-5 líneas de contexto** antes y después del cambio
 - El `oldString` debe ser **único** en el archivo — verificar antes de editar
 - Si hay múltiples instancias similares: usar `get_file` con `includeLineNumbers: true` para identificar la correcta
+- **Si `replace_string_in_file` falla en archivos `.txt` con CRLF** (`\r\n`): usar `remove_file` + `create_file` para reescribir el archivo completo — **nunca** usar PowerShell para editar
 
 ### Reglas de estilo de código
 
@@ -154,7 +159,7 @@ Antes de reportar cualquier tarea como completa:
 - [ ] `run_build()` retorna éxito (cero errores)
 - [ ] No hay caracteres `?` ni `??` en archivos modificados
 - [ ] Los archivos `.txt` de `Prompts/` están marcados como `CopyToOutputDirectory=Always`
-- [ ] No se usaron `Get-ChildItem -Path` ni `Set-Content -Path`
+- [ ] No se usaron `Get-ChildItem -Path`, `Set-Content -Path`, `$path = ...`, `$Content = ...`, `[System.IO.File]::WriteAllText` ni `[System.IO.File]::WriteAllLines`
 - [ ] Los nuevos servicios están registrados en `Program.cs`
 - [ ] Si se añadió una nueva página Blazor: hay entrada en `NavMenu.razor`
 - [ ] Si se modificó `PEBContrato.cs`: el system prompt refleja los nuevos campos
@@ -175,4 +180,4 @@ Antes de reportar cualquier tarea como completa:
 
 ---
 
-*Última actualización: 2024 — PEB_Automatico v2*
+*Última actualización: 2025 — PEB_Automatico v2*

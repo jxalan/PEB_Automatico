@@ -1,4 +1,4 @@
-CONTEXTO ADICIONAL � HOSPITAL Y EDIFICACION SANITARIA
+﻿CONTEXTO ADICIONAL — HOSPITAL Y EDIFICACION SANITARIA
 Aplica las siguientes consideraciones especificas para proyectos hospitalarios:
 
 - Disciplinas tipicas: ARQ, EST, HVAC (climatizacion salas limpias), ELE (BT/MT), GAS (gases medicinales: O2/N2O/aire/vacio), FON (fontaneria), TEC (voz y datos / BMS), EQP (equipamiento medico fijo)

@@ -3,6 +3,7 @@ using PEB_Automatico.Api.Services;
 using PEB_Automatico.Shared.Models;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using System.Security.Cryptography;
 using Microsoft.Extensions.Caching.Memory;
@@ -17,22 +18,31 @@ namespace PEB_Automatico.Api.Controllers
         private readonly IMemoryCache _cache;
         private readonly HistorialPEBService _historial;
         private readonly ColaPEBService _cola;
+        private readonly ILogger<PEBController> _logger;
         private readonly string _ollamaUrl;
         private readonly string _promptsDir;
+        private readonly int _numGpu;
+        private readonly int _numThread;
+        private readonly int _numCtx;
 
         public PEBController(
             IHttpClientFactory httpClientFactory,
             IConfiguration configuration,
             IMemoryCache cache,
             HistorialPEBService historial,
-            ColaPEBService cola)
+            ColaPEBService cola,
+            ILogger<PEBController> logger)
         {
             _httpClientFactory = httpClientFactory;
             _cache    = cache;
             _historial = historial;
             _cola     = cola;
+            _logger   = logger;
             _ollamaUrl  = configuration["Ollama:Url"] ?? "http://localhost:11434/v1/chat/completions";
             _promptsDir = Path.Combine(AppContext.BaseDirectory, "Prompts");
+            _numGpu    = configuration.GetValue<int>("Ollama:NumGPU", 20);
+            _numThread = configuration.GetValue<int>("Ollama:NumThread", 8);
+            _numCtx    = configuration.GetValue<int>("Ollama:ContextoMaxTokens", 8192);
         }
 
         // Endpoint: generar PEB con IA (Ollama)
@@ -52,16 +62,17 @@ namespace PEB_Automatico.Api.Controllers
                 var httpClient = _httpClientFactory.CreateClient("ollama");
                 var systemPrompt = await BuildSystemPromptAsync(request.TipoProyecto);
 
-                var requestBody = new
+                var requestBody = new OllamaRequest
                 {
                     model = request.ModeloIA,
                     messages = new[]
                     {
-                        new { role = "system", content = systemPrompt },
-                        new { role = "user",   content = request.TextoEIR }
+                        new OllamaMessage { role = "system", content = systemPrompt },
+                        new OllamaMessage { role = "user",   content = request.TextoEIR }
                     },
-                    response_format = new { type = "json_object" },
-                    temperature = 0.0
+                    format = "json",
+                    temperature = 0.0,
+                    options = new OllamaOptions { num_gpu = _numGpu, num_thread = _numThread, num_ctx = _numCtx }
                 };
 
                 var content = new StringContent(
@@ -97,20 +108,12 @@ namespace PEB_Automatico.Api.Controllers
 
                 contentString = LimpiarJson(contentString);
 
-                PEBContrato? contratoGenerado;
-                try
-                {
-                    var opcionesJson = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-                    contratoGenerado = JsonSerializer.Deserialize<PEBContrato>(contentString, opcionesJson);
-                }
-                catch (JsonException ex)
+                PEBContrato? contratoGenerado = ExtraerYDeserializarPEB(contentString, _logger);
+                if (contratoGenerado is null)
                 {
                     var preview = contentString.Length > 500 ? contentString[..500] + "..." : contentString;
-                    return StatusCode(500, $"El modelo devolvio JSON invalido: {ex.Message}\n\nVista previa:\n{preview}");
+                    return StatusCode(500, $"El modelo devolvio JSON invalido.\n\nVista previa:\n{preview}");
                 }
-
-                if (contratoGenerado is null)
-                    return StatusCode(500, "No se pudo deserializar la respuesta del modelo.");
 
                 _cache.Set(hashEIR, contratoGenerado, TimeSpan.FromHours(24));
                 return Ok(contratoGenerado);
@@ -140,21 +143,42 @@ namespace PEB_Automatico.Api.Controllers
             var httpClient = _httpClientFactory.CreateClient("ollama");
             var systemPrompt = await BuildSystemPromptAsync(request.TipoProyecto);
 
-            // Estimated token budget for progress calculation (~2000 tokens for a full PEB)
-            const int estimatedTokens = 2000;
+            // Estimated chars for a full PEB JSON (~8000 chars). Used for real progress tracking.
+            const int estimatedChars = 8000;
             int receivedTokens = 0;
 
-            var requestBody = new
+            // Guard: truncate EIR if it exceeds ~25000 chars (~6000 tokens).
+            // This reserves space in the num_ctx (8192) window for the system prompt and response.
+            const int maxEirChars = 25000;
+            var eirText = request.TextoEIR;
+            if (eirText.Length > maxEirChars)
+            {
+                _logger.LogWarning("EIR truncado de {Original} a {Max} chars para caber en num_ctx.",
+                    eirText.Length, maxEirChars);
+                eirText = eirText[..maxEirChars];
+            }
+
+            // Wrap EIR in XML tags and repeat JSON instruction before and after.
+            // This is the most reliable pattern for forcing JSON output in streaming mode.
+            var userContent =
+                "INSTRUCCION: Responde UNICAMENTE con JSON valido segun el esquema del system prompt. Sin texto. Sin markdown.\n\n"
+                + "<eir_document>\n"
+                + eirText
+                + "\n</eir_document>\n\n"
+                + "Genera el PEB completo en JSON. Empieza AHORA con {";
+
+            var requestBody = new OllamaRequest
             {
                 model = request.ModeloIA,
                 messages = new[]
                 {
-                    new { role = "system", content = systemPrompt },
-                    new { role = "user",   content = request.TextoEIR }
+                    new OllamaMessage { role = "system", content = systemPrompt },
+                    new OllamaMessage { role = "user",   content = userContent }
                 },
-                response_format = new { type = "json_object" },
+                format = "json",
                 temperature = 0.0,
-                stream = true
+                stream = true,
+                options = new OllamaOptions { num_gpu = _numGpu, num_thread = _numThread, num_ctx = _numCtx }
             };
 
             var httpRequest = new HttpRequestMessage(HttpMethod.Post, _ollamaUrl)
@@ -163,6 +187,7 @@ namespace PEB_Automatico.Api.Controllers
                     JsonSerializer.Serialize(requestBody), Encoding.UTF8, "application/json")
             };
 
+            // format="json" guarantees Ollama starts the response with '{'. No pre-fill needed.
             var fullJson = new StringBuilder();
 
             try
@@ -230,22 +255,75 @@ namespace PEB_Automatico.Api.Controllers
                         fullJson.Append(tokenText);
                         receivedTokens++;
 
-                        int progress = (int)Math.Min(99.0 * receivedTokens / estimatedTokens, 99);
-                        var tokenPayload = JsonSerializer.Serialize(new { token = tokenText, progress });
-                        await WriteSseEvent(Response, "token", tokenPayload, cancellationToken);
+                        // Emit every 3 tokens; progress based on actual chars accumulated
+                        if (receivedTokens % 3 == 0 || receivedTokens <= 5)
+                        {
+                            int progress = (int)Math.Min(95.0 * fullJson.Length / estimatedChars, 95);
+                            var tokenPayload = JsonSerializer.Serialize(new { token = tokenText, progress });
+                            await WriteSseEvent(Response, "token", tokenPayload, cancellationToken);
+                        }
                     }
 
                     if (isDone) break;
                 }
 
                 // Parse and return the completed JSON
-                var rawJson = LimpiarJson(fullJson.ToString());
-                var opcionesJson = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-                var contrato = JsonSerializer.Deserialize<PEBContrato>(rawJson, opcionesJson);
+                var rawCollected = fullJson.ToString();
+                _logger.LogInformation("Stream: {Chars} chars recibidos del modelo.", rawCollected.Length);
 
+                // Diagnostic log: show first 1000 chars of raw output (sanitized for console safety)
+                var rawPreviewLog = rawCollected.Length > 1000 ? rawCollected[..1000] : rawCollected;
+                var safeRawLog = new string(rawPreviewLog.Select(c => c < 128 ? c : '?').ToArray());
+                _logger.LogInformation("Stream RAW (primeros 1000c): {Raw}", safeRawLog);
+
+                // Detect Ollama metadata response (returned when model is not found or format is wrong)
+                if (rawCollected.Contains("\"base_model\"") || rawCollected.Contains("\"model_info\""))
+                {
+                    await WriteSseEvent(Response, "error",
+                        "Ollama devolvio metadatos en lugar de un PEB. Verifica que el modelo este instalado: ejecuta 'ollama list' y confirma que el nombre sea exactamente 'phi3.5' o 'mistral'.", cancellationToken);
+                    return;
+                }
+
+                var rawJson = LimpiarJson(rawCollected);
+
+                if (string.IsNullOrWhiteSpace(rawJson) || rawJson == "{}")
+                {
+                    await WriteSseEvent(Response, "error",
+                        "El modelo devolvio una respuesta vacia. Verifica que Ollama este corriendo y el modelo este descargado.", cancellationToken);
+                    return;
+                }
+
+                var contrato = ExtraerYDeserializarPEB(rawJson, _logger);
                 if (contrato is null)
                 {
-                    await WriteSseEvent(Response, "error", "No se pudo deserializar el JSON del modelo.", cancellationToken);
+                    var preview = rawJson.Length > 400 ? rawJson[..400] + "..." : rawJson;
+                    await WriteSseEvent(Response, "error",
+                        $"JSON invalido o no parseable del modelo. Vista previa: {preview}", cancellationToken);
+                    return;
+                }
+
+                // Validate that the model actually filled the PEB (not an empty/error response).
+                // Check many fields so a valid PEB is not rejected because one root field is missing.
+                bool tieneContenido =
+                    !string.IsNullOrWhiteSpace(contrato.InfoProyecto?.NombreProyecto) ||
+                    !string.IsNullOrWhiteSpace(contrato.InfoProyecto?.Cliente) ||
+                    !string.IsNullOrWhiteSpace(contrato.InfoProyecto?.CodigoCui) ||
+                    !string.IsNullOrWhiteSpace(contrato.InfoProyecto?.Ubicacion) ||
+                    !string.IsNullOrWhiteSpace(contrato.Proyecto) ||
+                    !string.IsNullOrWhiteSpace(contrato.Fase) ||
+                    !string.IsNullOrWhiteSpace(contrato.GestionInfo?.PlataformaCDE) ||
+                    !string.IsNullOrWhiteSpace(contrato.Normas?.PatronNomenclatura) ||
+                    contrato.EquipoEjecucion?.Count > 0 ||
+                    contrato.ObjetivosBim?.Count > 0 ||
+                    contrato.HitosEntrega?.Count > 0 ||
+                    contrato.MatrizResponsabilidades?.Count > 0 ||
+                    contrato.ReglasAuditoria?.Count > 0;
+
+                if (!tieneContenido)
+                {
+                    var preview = rawJson.Length > 400 ? rawJson[..400] + "..." : rawJson;
+                    await WriteSseEvent(Response, "error",
+                        $"El modelo devolvio un PEB vacio (sin proyecto ni equipo). Respuesta del modelo: {preview}", cancellationToken);
                     return;
                 }
 
@@ -514,18 +592,114 @@ namespace PEB_Automatico.Api.Controllers
           + "Codigos OmniClass Table 21 frecuentes: 21-01=Substructure, 21-02=Shell, 21-03=Interiors, 21-04=Services, 21-05=Equipment.\n"
           + "Usos BIM Plan BIM Peru: Modelado BIM, Coordinacion 3D, Deteccion de Interferencias, Planificacion 4D, Gestion de Costos 5D, Modelo As-Built, Generacion de Planos 2D, Presupuesto de Obra.";
 
-        // ?? Limpieza defensiva del JSON devuelto por el modelo ????????????????
+        // Robust JSON extractor: handles markdown fences, leading text, trailing commas
+        private static readonly JsonSerializerOptions _tolerantOpts = new()
+        {
+            PropertyNameCaseInsensitive = true,
+            AllowTrailingCommas = true,
+            ReadCommentHandling = JsonCommentHandling.Skip,
+            NumberHandling = JsonNumberHandling.AllowReadingFromString
+        };
+
+        private static PEBContrato? ExtraerYDeserializarPEB(string raw, ILogger logger)
+        {
+            if (string.IsNullOrWhiteSpace(raw)) return null;
+
+            var json = LimpiarJson(raw);
+
+            if (string.IsNullOrWhiteSpace(json) || json == "{}")
+            {
+                logger.LogWarning("ExtraerYDeserializarPEB: JSON vacio despues de limpieza. Raw (200c): {Raw}",
+                    raw.Length > 200 ? raw[..200] : raw);
+                return null;
+            }
+
+            try
+            {
+                var contrato = JsonSerializer.Deserialize<PEBContrato>(json, _tolerantOpts);
+                if (contrato is null)
+                    logger.LogWarning("ExtraerYDeserializarPEB: Deserializo como null. JSON (300c): {Json}",
+                        json.Length > 300 ? json[..300] : json);
+                return contrato;
+            }
+            catch (JsonException ex)
+            {
+                // Sanitize the preview: replace any non-ASCII character with '?' to prevent
+                // Cyrillic or other multi-byte sequences from crashing the Windows console logger.
+                var rawPreview = json.Length > 500 ? json[..500] : json;
+                var safePreview = new string(rawPreview.Select(c => c < 128 ? c : '?').ToArray());
+                logger.LogError(ex, "ExtraerYDeserializarPEB: JsonException. JSON intentado (500c): {Json}",
+                    safePreview);
+                return null;
+            }
+        }
+
+        // Robust JSON cleanup: strips markdown fences, extracts { ... }, patches truncated JSON
         private static string LimpiarJson(string raw)
         {
-            raw = Regex.Replace(raw, @"```(?:json)?", string.Empty, RegexOptions.IgnoreCase).Trim();
+            if (string.IsNullOrWhiteSpace(raw)) return string.Empty;
+
+            // Remove markdown code fences
+            raw = Regex.Replace(raw, @"```(?:json)?\s*", string.Empty, RegexOptions.IgnoreCase).Trim();
+
+            // Collapse multiple leading braces (e.g. "{{" produced by phi3.5 assistant pre-fill echo)
+            raw = Regex.Replace(raw, @"^\{2,}", "{");
 
             var inicio = raw.IndexOf('{');
-            var fin    = raw.LastIndexOf('}');
+            if (inicio < 0) return string.Empty;
 
-            if (inicio >= 0 && fin > inicio)
-                raw = raw[inicio..(fin + 1)];
+            var fin = raw.LastIndexOf('}');
 
-            return raw.Trim();
+            // If properly closed, extract and return
+            if (fin > inicio)
+                return raw[inicio..(fin + 1)].Trim();
+
+            // JSON was truncated: attempt to patch it by closing open brackets/braces
+            var truncated = raw[inicio..].Trim();
+            var patched = PatchTruncatedJson(truncated);
+            return patched;
+        }
+
+        // Counts unclosed { and [ in a truncated JSON string and appends the missing closers.
+        private static string PatchTruncatedJson(string json)
+        {
+            var stack = new Stack<char>();
+            bool inString = false;
+            bool escape = false;
+
+            foreach (var ch in json)
+            {
+                if (escape) { escape = false; continue; }
+                if (ch == '\\' && inString) { escape = true; continue; }
+
+                if (ch == '"')
+                {
+                    inString = !inString;
+                    continue;
+                }
+                if (inString) continue;
+
+                if (ch == '{' || ch == '[') stack.Push(ch);
+                else if (ch == '}' || ch == ']')
+                {
+                    if (stack.Count > 0) stack.Pop();
+                }
+            }
+
+            // Trim trailing comma or colon before closing (common truncation artifacts)
+            var sb = new StringBuilder(json.TrimEnd().TrimEnd(',', ':'));
+
+            // If we ended mid-string, close it
+            if (inString) sb.Append('"');
+
+            // Close all unclosed brackets in LIFO order
+            while (stack.Count > 0)
+            {
+                var opener = stack.Pop();
+                sb.Append(opener == '{' ? '}' : ']');
+            }
+
+            return sb.ToString();
         }
     }
 
@@ -533,5 +707,33 @@ namespace PEB_Automatico.Api.Controllers
     {
         public string TextoEIR { get; set; } = string.Empty;
         public PEBContrato? Peb { get; set; }
+    }
+
+    // DTOs for Ollama API requests (avoids anonymous types that don't serialize well with options)
+    internal sealed class OllamaRequest
+    {
+        public string model { get; set; } = string.Empty;
+        public OllamaMessage[] messages { get; set; } = [];
+        /// <summary>
+        /// Ollama native JSON mode. Use "json" to enforce strict JSON output.
+        /// This maps to the root-level "format" field in Ollama's API (not OpenAI's response_format).
+        /// </summary>
+        public string? format { get; set; }
+        public double temperature { get; set; } = 0.0;
+        public bool stream { get; set; } = false;
+        public OllamaOptions? options { get; set; }
+    }
+
+    internal sealed class OllamaMessage
+    {
+        public string role { get; set; } = string.Empty;
+        public string content { get; set; } = string.Empty;
+    }
+
+    internal sealed class OllamaOptions
+    {
+        public int num_gpu { get; set; } = 20;
+        public int num_thread { get; set; } = 8;
+        public int num_ctx { get; set; } = 8192;
     }
 }

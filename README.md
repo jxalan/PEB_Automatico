@@ -1,5 +1,4 @@
-﻿# ??? PEB_Automatico
-<div align="center">
+﻿<div align="center">
 
 <a id="top"></a>
 
@@ -87,6 +86,7 @@ Reduce la redacción del PEB de **4–8 horas a menos de 10 minutos** por proyec
 [![TROUBLESHOOTING](https://img.shields.io/badge/-TROUBLESHOOTING-ffffff?style=flat-square&labelColor=065f46)](#sec-troubleshooting)
 [![DOCUMENTACIÓN](https://img.shields.io/badge/-DOCUMENTACIÓN-ffffff?style=flat-square&labelColor=065f46)](#sec-documentacion)
 [![PRIVACIDAD](https://img.shields.io/badge/-PRIVACIDAD-ffffff?style=flat-square&labelColor=065f46)](#sec-privacidad)
+[![CHANGELOG](https://img.shields.io/badge/-CHANGELOG-ffffff?style=flat-square&labelColor=065f46)](#sec-changelog)
 [![LICENCIA](https://img.shields.io/badge/-LICENCIA-ffffff?style=flat-square&labelColor=7f1d1d)](#sec-licencia)
 
 </div>
@@ -620,6 +620,27 @@ Los modelos se almacenan en: `C:\Users\{usuario}\.ollama\models\`
 
 ---
 
+<a id="sec-changelog"></a>
+
+## 📋 Changelog
+
+Ver el historial completo de cambios en [`CHANGELOG.md`](CHANGELOG.md).
+
+| Versión | Fecha | Resumen |
+|---|---|---|
+| **v2.1.0** | 2025-07 | `num_ctx` 32768 · validación `tieneContenido` robusta · log diagnóstico RAW |
+| **v2.0.0** | 2025-06 | Wizard 5 pasos · badges confianza · historial versiones · DOCX Formato N°05 |
+| **v1.1.0** | 2025-05 | Streaming SSE · cola SignalR · caché SHA256 · plugin RevitAddin |
+| **v1.0.0** | 2025-04 | Generación PEB con Ollama · phi3.5 · mistral · validación EIR ↔ PEB |
+
+<div align="right">
+
+[![VOLVER ARRIBA](https://img.shields.io/badge/-VOLVER_ARRIBA-blue?style=flat-square&labelColor=555555)](#top)
+
+</div>
+
+---
+
 <a id="sec-licencia"></a>
 
 ## 📜 Licencia
@@ -627,7 +648,7 @@ Los modelos se almacenan en: `C:\Users\{usuario}\.ollama\models\`
 Este proyecto está bajo la licencia **MIT**. Ver el archivo [LICENSE](LICENSE) para más detalles.
 
 ```
-MIT License — Copyright (c) 2024 PEB_Automatico Contributors
+MIT License — Copyright (c) 2025 PEB_Automatico Contributors
 Libre para uso personal y comercial con atribución.
 ```
 

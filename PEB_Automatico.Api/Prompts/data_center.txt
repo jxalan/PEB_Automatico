@@ -1,4 +1,4 @@
-CONTEXTO ADICIONAL � DATA CENTER E INFRAESTRUCTURA CRITICA TI
+﻿CONTEXTO ADICIONAL — DATA CENTER E INFRAESTRUCTURA CRITICA TI
 Aplica las siguientes consideraciones especificas para proyectos de data center:
 
 - Disciplinas tipicas: ARQ, EST, MEP-ELE (energia critica: UPS/generadores/PDU), MEP-HVAC (precision cooling: CRAC/CRAH/chillers), MEP-TEC (cableado estructurado, fibra, raised floor), SEG (seguridad fisica, CCTV, control de acceso)

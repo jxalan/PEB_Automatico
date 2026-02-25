@@ -1026,8 +1026,9 @@ private string historialAutor = string.Empty;
 private bool guardandoHistorial = false;
 private string? historialMensaje;
 
-// ── Progreso IA (basado en tokens reales via SSE) ────────────────────
-private int progresoValor = 0;
+// ── Progreso IA (streaming SSE + animacion suave) ────────────────────
+private int progresoValor = 0;       // valor visible en la barra
+private int _progresoTarget = 0;     // valor objetivo reportado por el servidor
 private string progresoEtapa = string.Empty;
 private string tiempoTranscurrido = "00:00";
 
@@ -1100,10 +1101,37 @@ private void ActualizarEtapa(int pct)
         errorMensaje = null;
         contratoGenerado = null;
         progresoValor = 0;
+        _progresoTarget = 0;
         tiempoTranscurrido = "00:00";
         ActualizarEtapa(0);
 
         var inicio = DateTime.Now;
+
+        // Smooth progress animation: advances bar toward _progresoTarget every 400ms
+        using var animCts = new System.Threading.CancellationTokenSource();
+        var animTask = Task.Run(async () =>
+        {
+            using var timer = new System.Threading.PeriodicTimer(TimeSpan.FromMilliseconds(400));
+            while (await timer.WaitForNextTickAsync(animCts.Token).ConfigureAwait(false))
+            {
+                await InvokeAsync(() =>
+                {
+                    tiempoTranscurrido = (DateTime.Now - inicio).ToString(@"mm\:ss");
+                    if (progresoValor < _progresoTarget)
+                    {
+                        // Advance at most 2% per tick toward the target so motion is smooth
+                        progresoValor = Math.Min(progresoValor + 2, _progresoTarget);
+                        ActualizarEtapa(progresoValor);
+                        StateHasChanged();
+                    }
+                    else
+                    {
+                        // Keep time updated even when waiting for next token batch
+                        StateHasChanged();
+                    }
+                });
+            }
+        });
 
         try
         {
@@ -1132,6 +1160,7 @@ private void ActualizarEtapa(int pct)
             using var reader = new System.IO.StreamReader(stream);
 
             string? eventType = null;
+            var dataBuffer = new System.Text.StringBuilder();
 
             while (!reader.EndOfStream)
             {
@@ -1141,12 +1170,21 @@ private void ActualizarEtapa(int pct)
                 if (line.StartsWith("event: "))
                 {
                     eventType = line["event: ".Length..].Trim();
+                    dataBuffer.Clear();
                     continue;
                 }
 
                 if (line.StartsWith("data: "))
                 {
-                    var data = line["data: ".Length..].Trim();
+                    dataBuffer.Append(line["data: ".Length..]);
+                    continue;
+                }
+
+                // Empty line = end of SSE event block
+                if (line == string.Empty && eventType is not null)
+                {
+                    var data = dataBuffer.ToString().Trim();
+                    dataBuffer.Clear();
 
                     if (eventType == "token")
                     {
@@ -1155,10 +1193,8 @@ private void ActualizarEtapa(int pct)
                             using var doc = System.Text.Json.JsonDocument.Parse(data);
                             if (doc.RootElement.TryGetProperty("progress", out var prog))
                             {
-                                progresoValor = prog.GetInt32();
-                                ActualizarEtapa(progresoValor);
-                                tiempoTranscurrido = (DateTime.Now - inicio).ToString(@"mm\:ss");
-                                StateHasChanged();
+                                // Update the target — the animation timer will smoothly advance the bar
+                                _progresoTarget = prog.GetInt32();
                             }
                         }
                         catch { /* ignore malformed token events */ }
@@ -1171,12 +1207,14 @@ private void ActualizarEtapa(int pct)
                                 { PropertyNameCaseInsensitive = true };
                             contratoGenerado = System.Text.Json.JsonSerializer
                                 .Deserialize<PEBContrato>(data, opts);
+                            _progresoTarget = 100;
                             progresoValor = 100;
                             progresoEtapa = "✅ PEB generado exitosamente";
+                            StateHasChanged();
                         }
                         catch (Exception ex)
                         {
-                            errorMensaje = $"Error al parsear respuesta: {ex.Message}";
+                            errorMensaje = $"Error al parsear PEB: {ex.Message}";
                         }
                     }
                     else if (eventType == "error")
@@ -1187,15 +1225,38 @@ private void ActualizarEtapa(int pct)
                     eventType = null;
                 }
             }
+
+            // Handle stream that ends without a final empty line
+            if (eventType == "done" && dataBuffer.Length > 0)
+            {
+                var data = dataBuffer.ToString().Trim();
+                try
+                {
+                    var opts = new System.Text.Json.JsonSerializerOptions
+                        { PropertyNameCaseInsensitive = true };
+                    contratoGenerado = System.Text.Json.JsonSerializer
+                        .Deserialize<PEBContrato>(data, opts);
+                    _progresoTarget = 100;
+                    progresoValor = 100;
+                    progresoEtapa = "✅ PEB generado exitosamente";
+                }
+                catch (Exception ex)
+                {
+                    errorMensaje = $"Error al parsear PEB (fin de stream): {ex.Message}";
+                }
+            }
         }
         catch (Exception ex)
         {
             errorMensaje = $"Error de conexion: {ex.Message}";
             progresoValor = 0;
+            _progresoTarget = 0;
             progresoEtapa = string.Empty;
         }
         finally
         {
+            animCts.Cancel();
+            try { await animTask; } catch { /* timer cancelled */ }
             isLoading = false;
             StateHasChanged();
         }

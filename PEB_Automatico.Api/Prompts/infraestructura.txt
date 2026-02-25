@@ -1,4 +1,4 @@
-CONTEXTO ADICIONAL � INFRAESTRUCTURA VIAL Y CIVIL
+﻿CONTEXTO ADICIONAL — INFRAESTRUCTURA VIAL Y CIVIL
 Aplica las siguientes consideraciones especificas para proyectos de infraestructura:
 
 - Disciplinas tipicas: CIV (civil/vial), EST (estructuras), DRE (drenaje), SEN (senalizacion), SER (servicios afectados)
