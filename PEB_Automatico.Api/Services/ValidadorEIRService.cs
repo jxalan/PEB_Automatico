@@ -41,7 +41,7 @@ namespace PEB_Automatico.Api.Services
                 var cubierta  = hitosEIR >= 2 && hitosPEB >= 2;
                 var evidencia = cubierta
                     ? $"Palabras clave encontradas: {string.Join(", ", palabras.Where(p => eirNorm.Contains(p)).Take(3))}"
-                    : $"Cobertura parcial — palabras en EIR: {hitosEIR}, en PEB: {hitosPEB}";
+                    : $"Cobertura parcial - palabras en EIR: {hitosEIR}, en PEB: {hitosPEB}";
 
                 NivelConfianza confianza;
                 if (hitosEIR >= 3 && hitosPEB >= 3)      confianza = NivelConfianza.Alta;

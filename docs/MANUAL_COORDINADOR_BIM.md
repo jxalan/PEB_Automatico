@@ -1,59 +1,59 @@
-# Manual del Coordinador BIM
-## Sistema PEB_Automatico — ISO 19650-2 / MEF Formato N°05
+ï»¿# Manual del Coordinador BIM
+## Sistema PEB_Automatico â€” ISO 19650-2 / MEF Formato NÂ°05
 
 ---
 
-## 1. Cómo generar un PEB con IA
+## 1. CÃ³mo generar un PEB con IA
 
-1. Abre la aplicación en tu navegador.
+1. Abre la aplicaciÃ³n en tu navegador.
 2. En el selector **Tipo de Proyecto**, elige el que corresponde (Residencial, Infraestructura, Hospital, Data Center o General).
 3. En el selector **Modelo IA**, elige:
-   - **? phi3.5** — Para uso diario y pruebas (~1 min)
-   - **?? mistral** — Para entrega final al cliente (~4 min)
-4. Pega el texto completo del EIR en el área de texto.
-5. Pulsa **Asistente IA — Generar PEB**.
+   - **? phi3.5** â€” Para uso diario y pruebas (~1 min)
+   - **?? mistral** â€” Para entrega final al cliente (~4 min)
+4. Pega el texto completo del EIR en el Ã¡rea de texto.
+5. Pulsa **Asistente IA â€” Generar PEB**.
 6. Espera a que la barra de progreso llegue al 100%.
-7. Revisa cada sección con el wizard (pasos 1 a 4).
+7. Revisa cada secciÃ³n con el wizard (pasos 1 a 4).
 8. Exporta el PEB en formato DOCX o JSON.
 
 ---
 
-## 2. Qué revisar en el PEB generado
+## 2. QuÃ© revisar en el PEB generado
 
-### Sección A — Datos del Proyecto
-- Verifica que el código CUI, nombre y cliente sean correctos.
+### SecciÃ³n A â€” Datos del Proyecto
+- Verifica que el cÃ³digo CUI, nombre y cliente sean correctos.
 - Comprueba fechas de inicio y fin.
 
-### Sección B — Estrategia BIM
+### SecciÃ³n B â€” Estrategia BIM
 - Revisa que los Usos BIM coincidan con los del EIR.
 - Verifica los hitos de entrega y sus fechas.
 
-### Sección C — Normas y QA/QC
-- Comprueba que el sistema de clasificación es el correcto (Uniclass 2015 / OmniClass).
-- Revisa las reglas de auditoría generadas para el plugin Revit.
+### SecciÃ³n C â€” Normas y QA/QC
+- Comprueba que el sistema de clasificaciÃ³n es el correcto (Uniclass 2015 / OmniClass).
+- Revisa las reglas de auditorÃ­a generadas para el plugin Revit.
 
 ---
 
 ## 3. Indicadores de Confianza
 
-Cada sección del PEB muestra un badge de confianza:
+Cada secciÃ³n del PEB muestra un badge de confianza:
 
 | Badge | Significado |
 |-------|-------------|
-| ?? **Alta** | Dato extraído literalmente del EIR |
+| ?? **Alta** | Dato extraÃ­do literalmente del EIR |
 | ?? **Media** | Dato inferido del contexto del EIR |
 | ?? **Baja** | Dato generado por defecto (no estaba en el EIR) |
 
-**Acción recomendada:** Revisa manualmente todas las secciones con confianza Baja o Media.
+**AcciÃ³n recomendada:** Revisa manualmente todas las secciones con confianza Baja o Media.
 
 ---
 
-## 4. Validación EIR ? PEB
+## 4. ValidaciÃ³n EIR ? PEB
 
-Después de generar el PEB, en la página principal encontrarás la sección colapsable **Validación EIR ? PEB**:
+DespuÃ©s de generar el PEB, en la pÃ¡gina principal encontrarÃ¡s la secciÃ³n colapsable **ValidaciÃ³n EIR ? PEB**:
 
-1. Pulsa **Ejecutar Validación**.
-2. El sistema analiza qué secciones del PEB tienen respaldo en el EIR original.
+1. Pulsa **Ejecutar ValidaciÃ³n**.
+2. El sistema analiza quÃ© secciones del PEB tienen respaldo en el EIR original.
 3. La barra de progreso muestra el porcentaje de cobertura.
 4. Los requisitos faltantes (en rojo) son las secciones que debes completar manualmente.
 
@@ -66,42 +66,42 @@ Después de generar el PEB, en la página principal encontrarás la sección colapsa
 3. El archivo generado incluye:
    - Portada institucional
    - Tabla de contenidos
-   - Sección A: Datos del proyecto, equipo y matriz RACI
-   - Sección B: Objetivos BIM, hitos y configuración CDE
-   - Sección C: Nomenclatura, clasificación OmniClass, reglas QA/QC
+   - SecciÃ³n A: Datos del proyecto, equipo y matriz RACI
+   - SecciÃ³n B: Objetivos BIM, hitos y configuraciÃ³n CDE
+   - SecciÃ³n C: Nomenclatura, clasificaciÃ³n OmniClass, reglas QA/QC
 
 ---
 
 ## 6. Historial de Versiones
 
-Accede desde el menú lateral **?? Historial**:
+Accede desde el menÃº lateral **?? Historial**:
 
-- Ver todas las versiones guardadas con fecha, revisión y estado.
-- Descargar cualquier versión anterior en JSON.
+- Ver todas las versiones guardadas con fecha, revisiÃ³n y estado.
+- Descargar cualquier versiÃ³n anterior en JSON.
 - Eliminar versiones obsoletas.
 
-Para guardar una nueva versión, en el Paso 5 completa:
-- **Código de revisión**: P01, C01, A01 (Preliminar/Coordinación/Aprobado)
-- **Estado**: Preliminar, Coordinación o Aprobado
+Para guardar una nueva versiÃ³n, en el Paso 5 completa:
+- **CÃ³digo de revisiÃ³n**: P01, C01, A01 (Preliminar/CoordinaciÃ³n/Aprobado)
+- **Estado**: Preliminar, CoordinaciÃ³n o Aprobado
 - **Autor**: Tu nombre o el del equipo
 
 ---
 
 ## 7. Glosario BIM
 
-| Término | Definición |
+| TÃ©rmino | DefiniciÃ³n |
 |---------|------------|
-| **EIR** | Exchange Information Requirements — Requisitos de información del cliente |
-| **PEB / BEP** | Plan de Ejecución BIM / BIM Execution Plan |
-| **LOD** | Level of Development — Nivel de desarrollo geométrico |
-| **LOI** | Level of Information — Nivel de información alfanumérica |
-| **LOIN** | Level of Information Need — Necesidad de información (LOD + LOI) |
-| **CDE** | Common Data Environment — Entorno Común de Datos |
-| **IFC** | Industry Foundation Classes — Formato estándar de intercambio BIM |
+| **EIR** | Exchange Information Requirements â€” Requisitos de informaciÃ³n del cliente |
+| **PEB / BEP** | Plan de EjecuciÃ³n BIM / BIM Execution Plan |
+| **LOD** | Level of Development â€” Nivel de desarrollo geomÃ©trico |
+| **LOI** | Level of Information â€” Nivel de informaciÃ³n alfanumÃ©rica |
+| **LOIN** | Level of Information Need â€” Necesidad de informaciÃ³n (LOD + LOI) |
+| **CDE** | Common Data Environment â€” Entorno ComÃºn de Datos |
+| **IFC** | Industry Foundation Classes â€” Formato estÃ¡ndar de intercambio BIM |
 | **COBie** | Construction Operations Building Information Exchange |
-| **Clash Detection** | Detección de interferencias entre modelos |
-| **WIP** | Work In Progress — Trabajo en progreso (estado CDE) |
+| **Clash Detection** | DetecciÃ³n de interferencias entre modelos |
+| **WIP** | Work In Progress â€” Trabajo en progreso (estado CDE) |
 | **RACI** | Responsable, Autorizado, Consultado, Informado |
-| **ISO 19650** | Estándar internacional para gestión de información en proyectos BIM |
-| **Uniclass 2015** | Sistema de clasificación de elementos de construcción |
-| **OmniClass** | Sistema de clasificación norteamericano para construcción |
+| **ISO 19650** | EstÃ¡ndar internacional para gestiÃ³n de informaciÃ³n en proyectos BIM |
+| **Uniclass 2015** | Sistema de clasificaciÃ³n de elementos de construcciÃ³n |
+| **OmniClass** | Sistema de clasificaciÃ³n norteamericano para construcciÃ³n |

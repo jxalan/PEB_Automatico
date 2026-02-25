@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
-VisualStudioVersion = 17.14.37012.4 d17.14
+VisualStudioVersion = 17.14.37012.4
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PEB_Automatico.Shared", "PEB_Automatico.Shared\PEB_Automatico.Shared.csproj", "{10AFC461-5FC8-4368-B329-EBAAFBBC18F7}"
 EndProject
@@ -10,6 +10,15 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PEB_Automatico.Web", "PEB_Automatico.Web\PEB_Automatico.Web.csproj", "{DD99D90B-5F65-4A61-92F8-3F7F28340451}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PEB_Automatico.RevitAddin", "PEB_Automatico.RevitAddin\PEB_Automatico.RevitAddin.csproj", "{C7A707AD-1317-4A82-AC8B-A31B7DCE5637}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Elementos de la solución", "Elementos de la solución", "{D107F4C8-89CC-BEA8-D3D7-CA6B7733353D}"
+	ProjectSection(SolutionItems) = preProject
+		docs\ARQUITECTURA.md = docs\ARQUITECTURA.md
+		INSTRUCCIONES.md = INSTRUCCIONES.md
+		docs\MANUAL_COORDINADOR_BIM.md = docs\MANUAL_COORDINADOR_BIM.md
+		docs\MANUAL_DESARROLLADOR.md = docs\MANUAL_DESARROLLADOR.md
+		README.md = README.md
+	EndProjectSection
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

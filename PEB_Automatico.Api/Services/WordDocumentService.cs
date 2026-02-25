@@ -1,4 +1,4 @@
-using DocumentFormat.OpenXml;
+ï»¿using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Wordprocessing;
 using PEB_Automatico.Shared.Models;
@@ -30,21 +30,21 @@ namespace PEB_Automatico.Api.Services
                 AgregarPortada(body, peb);
                 AgregarSaltoPagina(body);
 
-                // ?? Índice manual ?????????????????????????????????????????????
+                // ?? Ãndice manual ?????????????????????????????????????????????
                 AgregarTitulo(body, "Tabla de Contenidos");
                 string[] secciones = {
-                    "SECCION A — Aspectos Generales y Equipo de Ejecucion",
+                    "SECCION A â€” Aspectos Generales y Equipo de Ejecucion",
                     "  A.1  Datos de la Inversion (Codigo CUI, Nombre, Ubicacion)",
                     "  A.2  Equipo de Ejecucion BIM (Roles Oficiales MEF)",
                     "  A.3  Matriz RACI por Hitos Clave",
-                    "SECCION B — Estrategia de Entrega de Informacion",
+                    "SECCION B â€” Estrategia de Entrega de Informacion",
                     "  B.1  Objetivos y Usos BIM (Guia Nacional BIM Peru)",
-                    "  B.2  Hitos de Entrega — LOIN (LOD + LOI)",
-                    "  B.3  CDE — Configuracion de Estados y Contenedores",
-                    "SECCION C — Normas de Informacion y Anexos",
-                    "  C.1  Nomenclatura ISO 19650-2 §7.4",
+                    "  B.2  Hitos de Entrega â€” LOIN (LOD + LOI)",
+                    "  B.3  CDE â€” Configuracion de Estados y Contenedores",
+                    "SECCION C â€” Normas de Informacion y Anexos",
+                    "  C.1  Nomenclatura ISO 19650-2 Â§7.4",
                     "  C.2  Clasificacion OmniClass Table 21/23 y Uniclass",
-                    "  C.3  Control de Calidad — Metodos y Frecuencia",
+                    "  C.3  Control de Calidad â€” Metodos y Frecuencia",
                     "  C.4  Reglas de Auditoria QA/QC (Plugin Revit)",
                 };
                 foreach (var s in secciones)
@@ -54,9 +54,9 @@ namespace PEB_Automatico.Api.Services
                 // ????????????????????????????????????????????????????????????
                 // SECCION A: ASPECTOS GENERALES Y EQUIPO DE EJECUCION
                 // ????????????????????????????????????????????????????????????
-                AgregarTituloPrincipal(body, "SECCION A — Aspectos Generales y Equipo de Ejecucion");
+                AgregarTituloPrincipal(body, "SECCION A â€” Aspectos Generales y Equipo de Ejecucion");
 
-                // A.1 Datos de la Inversión
+                // A.1 Datos de la InversiÃ³n
                 AgregarTitulo(body, "A.1  Datos de la Inversion");
                 AgregarSubtitulo(body, "Identificacion del Proyecto");
                 var info = peb.InfoProyecto;
@@ -69,7 +69,7 @@ namespace PEB_Automatico.Api.Services
                 AgregarParClaveValor(body, "Cliente / Unidad Formuladora", info.Cliente);
                 AgregarParClaveValor(body, "Contacto del Cliente", info.ContactoCliente);
                 AgregarParClaveValor(body, "Nivel de Gobierno", info.NivelGobierno);
-                AgregarParClaveValor(body, "N° de Contrato", info.NumeroContrato);
+                AgregarParClaveValor(body, "NÂ° de Contrato", info.NumeroContrato);
                 AgregarParClaveValor(body, "Fase ISO 19650", info.FaseIso19650);
                 AgregarSubtitulo(body, "Ubicacion Geografica");
                 AgregarParClaveValor(body, "Departamento", info.Departamento);
@@ -97,7 +97,7 @@ namespace PEB_Automatico.Api.Services
 
                 // A.3 Matriz RACI
                 AgregarTitulo(body, "A.3  Matriz RACI por Hitos Clave");
-                AgregarParrafo(body, "R = Responsable  ·  A = Autoridad (Accountable)  ·  C = Consultado  ·  I = Informado", cursiva: true);
+                AgregarParrafo(body, "R = Responsable  Â·  A = Autoridad (Accountable)  Â·  C = Consultado  Â·  I = Informado", cursiva: true);
                 if (peb.MatrizRaci.Count > 0)
                     AgregarTablaSimple(body,
                         new[] { "Hito / Actividad", "Lider BIM", "Gestor BIM", "Coordinador", "Modelador", "Supervisor", "Cliente" },
@@ -107,7 +107,7 @@ namespace PEB_Automatico.Api.Services
                 // ????????????????????????????????????????????????????????????
                 // SECCION B: ESTRATEGIA DE ENTREGA DE INFORMACION
                 // ????????????????????????????????????????????????????????????
-                AgregarTituloPrincipal(body, "SECCION B — Estrategia de Entrega de Informacion");
+                AgregarTituloPrincipal(body, "SECCION B â€” Estrategia de Entrega de Informacion");
 
                 // B.1 Objetivos BIM
                 AgregarTitulo(body, "B.1  Objetivos y Usos BIM");
@@ -118,7 +118,7 @@ namespace PEB_Automatico.Api.Services
                         peb.ObjetivosBim.Select(o => new[] { o.Prioridad, o.UsoBim, o.Descripcion, o.Fase, o.Responsable, o.Software }).ToArray());
 
                 // B.2 Hitos LOIN
-                AgregarTitulo(body, "B.2  Hitos de Entrega de Informacion — LOIN");
+                AgregarTitulo(body, "B.2  Hitos de Entrega de Informacion â€” LOIN");
                 AgregarParrafo(body, "LOIN = Level of Information Need. Define requisitos geometricos (LOD 100-500) y alfanumericos (LOI 1-4) por hito.", cursiva: true);
                 if (peb.HitosEntrega.Count > 0)
                     AgregarTablaSimple(body,
@@ -126,7 +126,7 @@ namespace PEB_Automatico.Api.Services
                         peb.HitosEntrega.Select(h => new[] { h.Nombre, h.Fecha, h.Fase, h.Entregable, h.Formato, h.LoinAlfanumerico, h.LoinGeometrico, h.Responsable, h.EstadoCDE }).ToArray());
 
                 // B.3 CDE
-                AgregarTitulo(body, "B.3  CDE — Configuracion de Estados y Contenedores");
+                AgregarTitulo(body, "B.3  CDE â€” Configuracion de Estados y Contenedores");
                 var cde = peb.ConfigCDE;
                 AgregarParClaveValor(body, "Plataforma CDE", cde.Plataforma);
                 AgregarParClaveValor(body, "URL del CDE", cde.UrlCDE);
@@ -160,10 +160,10 @@ namespace PEB_Automatico.Api.Services
                 // ????????????????????????????????????????????????????????????
                 // SECCION C: NORMAS DE INFORMACION Y ANEXOS
                 // ????????????????????????????????????????????????????????????
-                AgregarTituloPrincipal(body, "SECCION C — Normas de Informacion y Anexos Tecnicos");
+                AgregarTituloPrincipal(body, "SECCION C â€” Normas de Informacion y Anexos Tecnicos");
 
                 // C.1 Nomenclatura
-                AgregarTitulo(body, "C.1  Nomenclatura ISO 19650-2 §7.4");
+                AgregarTitulo(body, "C.1  Nomenclatura ISO 19650-2 Â§7.4");
                 var normas = peb.Normas;
                 AgregarParClaveValor(body, "Patron de Nomenclatura", normas.PatronNomenclatura);
                 AgregarParClaveValor(body, "Ejemplo", normas.EjemploNomenclatura);
@@ -174,11 +174,11 @@ namespace PEB_Automatico.Api.Services
                 AgregarParClaveValor(body, "Codigos de Nivel", normas.CodigosNivel);
 
                 // C.2 Clasificacion
-                AgregarTitulo(body, "C.2  Sistemas de Clasificacion — OmniClass / Uniclass");
+                AgregarTitulo(body, "C.2  Sistemas de Clasificacion â€” OmniClass / Uniclass");
                 AgregarParClaveValor(body, "Sistema de Clasificacion Principal", normas.SistemaClasificacion);
                 AgregarParClaveValor(body, "Version Uniclass", normas.VersionUniclass);
-                AgregarParClaveValor(body, "OmniClass Table 21 — Elementos", normas.TablaOmniClass21);
-                AgregarParClaveValor(body, "OmniClass Table 23 — Productos", normas.TablaOmniClass23);
+                AgregarParClaveValor(body, "OmniClass Table 21 â€” Elementos", normas.TablaOmniClass21);
+                AgregarParClaveValor(body, "OmniClass Table 23 â€” Productos", normas.TablaOmniClass23);
 
                 // Estandares tecnico adicional
                 if (!string.IsNullOrWhiteSpace(peb.Estandares.VersionRevit))
@@ -196,7 +196,7 @@ namespace PEB_Automatico.Api.Services
                 }
 
                 // C.3 Control de Calidad
-                AgregarTitulo(body, "C.3  Control de Calidad — Metodos y Frecuencia");
+                AgregarTitulo(body, "C.3  Control de Calidad â€” Metodos y Frecuencia");
                 AgregarParClaveValor(body, "Metodos de Validacion", normas.MetodosValidacion);
                 AgregarParClaveValor(body, "Frecuencia de Revision", normas.FrecuenciaRevision);
                 AgregarParClaveValor(body, "Herramienta Clash Detection", normas.HerramientaClash);
@@ -214,7 +214,7 @@ namespace PEB_Automatico.Api.Services
                 }
 
                 // C.4 Reglas QA/QC
-                AgregarTitulo(body, "C.4  Reglas de Auditoria QA/QC — Plugin Revit");
+                AgregarTitulo(body, "C.4  Reglas de Auditoria QA/QC â€” Plugin Revit");
                 AgregarParrafo(body, "Estas reglas son ejecutadas por el plugin de Revit para verificar el cumplimiento del LOIN y los codigos OmniClass.", cursiva: true);
                 if (peb.ReglasAuditoria.Count > 0)
                     AgregarTablaSimple(body,
@@ -225,7 +225,7 @@ namespace PEB_Automatico.Api.Services
                 // Infraestructura TI
                 if (!string.IsNullOrWhiteSpace(peb.Infraestructura.HardwareMinimo))
                 {
-                    AgregarTitulo(body, "Anexo — Requisitos de Infraestructura TI");
+                    AgregarTitulo(body, "Anexo â€” Requisitos de Infraestructura TI");
                     var infra = peb.Infraestructura;
                     AgregarParClaveValor(body, "Hardware Minimo", infra.HardwareMinimo);
                     AgregarParClaveValor(body, "Sistema Operativo", infra.SistemaOperativo);
@@ -261,32 +261,32 @@ namespace PEB_Automatico.Api.Services
 
         private static void AgregarPortada(Body body, PEBContrato peb)
         {
-            // Línea superior decorativa
+            // LÃ­nea superior decorativa
             AgregarParagraphConColor(body, "??????????????????????????????????????????????????", ColorSecundario, 10, bold: false, centrado: true);
             AgregarParrafo(body, string.Empty);
 
-            AgregarParagraphConColor(body, "PLAN DE EJECUCIÓN BIM", ColorPrimario, 28, bold: true, centrado: true);
+            AgregarParagraphConColor(body, "PLAN DE EJECUCIÃ“N BIM", ColorPrimario, 28, bold: true, centrado: true);
             AgregarParagraphConColor(body, "BIM Execution Plan (BEP)", ColorSecundario, 16, bold: false, centrado: true);
             AgregarParrafo(body, string.Empty);
             AgregarParagraphConColor(body, peb.InfoProyecto.NombreProyecto.ToUpper(), ColorPrimario, 18, bold: true, centrado: true);
             AgregarParrafo(body, string.Empty);
             AgregarParagraphConColor(body, $"Fase: {peb.Fase}", "374151", 12, bold: false, centrado: true);
             AgregarParagraphConColor(body, $"Cliente: {peb.InfoProyecto.Cliente}", "374151", 12, bold: false, centrado: true);
-            AgregarParagraphConColor(body, $"N° Contrato: {peb.InfoProyecto.NumeroContrato}", "374151", 12, bold: false, centrado: true);
-            AgregarParagraphConColor(body, $"Ubicación: {peb.InfoProyecto.Ubicacion}", "374151", 12, bold: false, centrado: true);
+            AgregarParagraphConColor(body, $"NÂ° Contrato: {peb.InfoProyecto.NumeroContrato}", "374151", 12, bold: false, centrado: true);
+            AgregarParagraphConColor(body, $"UbicaciÃ³n: {peb.InfoProyecto.Ubicacion}", "374151", 12, bold: false, centrado: true);
             AgregarParrafo(body, string.Empty);
-            AgregarParagraphConColor(body, $"Fecha de Inicio: {peb.InfoProyecto.FechaInicio}     •     Fecha de Término: {peb.InfoProyecto.FechaFin}", "374151", 11, bold: false, centrado: true);
+            AgregarParagraphConColor(body, $"Fecha de Inicio: {peb.InfoProyecto.FechaInicio}     â€¢     Fecha de TÃ©rmino: {peb.InfoProyecto.FechaFin}", "374151", 11, bold: false, centrado: true);
             AgregarParrafo(body, string.Empty);
             AgregarParagraphConColor(body, "??????????????????????????????????????????????????", ColorSecundario, 10, bold: false, centrado: true);
             AgregarParrafo(body, string.Empty);
-            AgregarParagraphConColor(body, "Elaborado conforme a la norma ISO 19650-2 — Anexo A", "6B7280", 10, bold: false, centrado: true);
+            AgregarParagraphConColor(body, "Elaborado conforme a la norma ISO 19650-2 â€” Anexo A", "6B7280", 10, bold: false, centrado: true);
             AgregarParagraphConColor(body, $"Generado: {DateTime.Now:dd/MM/yyyy HH:mm}", "6B7280", 10, bold: false, centrado: true);
         }
 
         private static void AgregarPieDocumento(Body body)
         {
             AgregarParagraphConColor(body, "?????????????????????????????????????????????????????", "9CA3AF", 10, bold: false, centrado: true);
-            AgregarParagraphConColor(body, "FIRMA Y APROBACIÓN DEL DOCUMENTO", ColorPrimario, 13, bold: true, centrado: true);
+            AgregarParagraphConColor(body, "FIRMA Y APROBACIÃ“N DEL DOCUMENTO", ColorPrimario, 13, bold: true, centrado: true);
             AgregarParrafo(body, string.Empty);
             AgregarTablaSimple(body,
                 new[] { "Rol", "Nombre", "Firma", "Fecha" },
@@ -297,7 +297,7 @@ namespace PEB_Automatico.Api.Services
                     new[] { "Representante Cliente", "", "_______________________", "___/___/______" }
                 });
             AgregarParrafo(body, string.Empty);
-            AgregarParagraphConColor(body, $"Documento generado por PEB Automático · ISO 19650-2 · {DateTime.Now.Year}", "9CA3AF", 9, bold: false, centrado: true);
+            AgregarParagraphConColor(body, $"Documento generado por PEB AutomÃ¡tico Â· ISO 19650-2 Â· {DateTime.Now.Year}", "9CA3AF", 9, bold: false, centrado: true);
         }
 
         private static void AgregarTituloPrincipal(Body body, string texto)
@@ -348,7 +348,7 @@ namespace PEB_Automatico.Api.Services
             para.AppendChild(run);
             body.AppendChild(para);
 
-            // Línea separadora
+            // LÃ­nea separadora
             var lineaPara = new Paragraph();
             var lineaRun = new Run();
             var lineaProps = new RunProperties();
@@ -421,7 +421,7 @@ namespace PEB_Automatico.Api.Services
             propsValor.AppendChild(new FontSize { Val = "20" });
             propsValor.AppendChild(new Color { Val = "374151" });
             runValor.AppendChild(propsValor);
-            runValor.AppendChild(new Text(string.IsNullOrWhiteSpace(valor) ? "—" : valor) { Space = SpaceProcessingModeValues.Preserve });
+            runValor.AppendChild(new Text(string.IsNullOrWhiteSpace(valor) ? "â€”" : valor) { Space = SpaceProcessingModeValues.Preserve });
 
             para.AppendChild(runClave);
             para.AppendChild(runValor);

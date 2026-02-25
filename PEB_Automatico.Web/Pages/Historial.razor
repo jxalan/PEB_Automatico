@@ -1,17 +1,17 @@
-@page "/historial"
+Ôªø@page "/historial"
 @inject HttpClient Http
 @inject IJSRuntime JS
 @using System.Text.Json
 @using PEB_Automatico.Shared.Models
 
-<PageTitle>Historial de PEBs ó ISO 19650</PageTitle>
+<PageTitle>Historial de PEBs ‚Äî ISO 19650</PageTitle>
 
 <div class="min-h-screen bg-gray-950 text-gray-100 p-4 md:p-8">
 
     <div class="max-w-5xl mx-auto">
         <div class="mb-6">
-            <h1 class="text-2xl font-bold text-white">?? Historial de Versiones PEB</h1>
-            <p class="text-gray-400 text-sm mt-1">Versiones guardadas en el servidor ∑ ISO 19650-2</p>
+            <h1 class="text-2xl font-bold text-white">üìã Historial de Versiones PEB</h1>
+            <p class="text-gray-400 text-sm mt-1">Versiones guardadas en el servidor ¬∑ ISO 19650-2</p>
         </div>
 
         @if (cargando)
@@ -27,15 +27,15 @@
         else if (!string.IsNullOrEmpty(errorMsg))
         {
             <div class="bg-red-900/40 border border-red-700 text-red-300 rounded-xl p-4 text-sm">
-                ?? @errorMsg
+                ‚ö†Ô∏è @errorMsg
             </div>
         }
         else if (versiones.Count == 0)
         {
             <div class="bg-gray-900 border border-gray-800 rounded-2xl p-12 text-center">
-                <p class="text-4xl mb-3">??</p>
-                <p class="text-gray-400">No hay versiones guardadas todavÌa.</p>
-                <p class="text-gray-600 text-sm mt-1">Genera un PEB desde la p·gina principal y gu·rdalo.</p>
+                <p class="text-4xl mb-3">üì≠</p>
+                <p class="text-gray-400">No hay versiones guardadas todav√≠a.</p>
+                <p class="text-gray-600 text-sm mt-1">Genera un PEB desde la p√°gina principal y gu√°rdalo.</p>
             </div>
         }
         else
@@ -47,7 +47,7 @@
                             <tr>
                                 <th class="px-4 py-3">Fecha</th>
                                 <th class="px-4 py-3">Proyecto</th>
-                                <th class="px-4 py-3">RevisiÛn</th>
+                                <th class="px-4 py-3">Revisi√≥n</th>
                                 <th class="px-4 py-3">Estado</th>
                                 <th class="px-4 py-3">Modelo IA</th>
                                 <th class="px-4 py-3">Autor</th>
@@ -62,7 +62,7 @@
                                         @v.FechaGeneracion.ToString("dd/MM/yyyy HH:mm")
                                     </td>
                                     <td class="px-4 py-3 text-white font-medium">
-                                        @(v.Contenido?.InfoProyecto?.NombreProyecto ?? v.Contenido?.Proyecto ?? "ó")
+                                        @(v.Contenido?.InfoProyecto?.NombreProyecto ?? v.Contenido?.Proyecto ?? "‚Äî")
                                     </td>
                                     <td class="px-4 py-3">
                                         <span class="bg-blue-600/20 text-blue-300 px-2 py-0.5 rounded font-mono text-xs">
@@ -87,13 +87,13 @@
                                     <td class="px-4 py-3 text-center">
                                         <div class="flex items-center justify-center gap-2">
                                             <button @onclick="() => DescargarVersion(v)"
-                                                    class="bg-green-700 hover:bg-green-600 text-white text-xs px-3 py-1.5 rounded-lg transition">
-                                                ?? JSON
-                                            </button>
-                                            <button @onclick="() => ConfirmarEliminar(v.Id)"
-                                                    class="bg-red-700/60 hover:bg-red-700 text-white text-xs px-3 py-1.5 rounded-lg transition">
-                                                ???
-                                            </button>
+                                                 class="bg-green-700 hover:bg-green-600 text-white text-xs px-3 py-1.5 rounded-lg transition">
+                                                 ‚¨áÔ∏è JSON
+                                             </button>
+                                             <button @onclick="() => ConfirmarEliminar(v.Id)"
+                                                     class="bg-red-700/60 hover:bg-red-700 text-white text-xs px-3 py-1.5 rounded-lg transition">
+                                                 üóëÔ∏è
+                                             </button>
                                         </div>
                                     </td>
                                 </tr>
@@ -104,7 +104,7 @@
             </div>
 
             <p class="text-xs text-gray-600 mt-3 text-right">
-                @versiones.Count versiÛn(es) guardada(s)
+                @versiones.Count versi√≥n(es) guardada(s)
             </p>
         }
     </div>
@@ -150,7 +150,7 @@
 
     private async Task ConfirmarEliminar(string id)
     {
-        var confirmar = await JS.InvokeAsync<bool>("confirm", "øEliminar esta versiÛn del historial?");
+        var confirmar = await JS.InvokeAsync<bool>("confirm", "¬øEliminar esta versi√≥n del historial?");
         if (!confirmar) return;
 
         try
@@ -159,7 +159,7 @@
             if (resp.IsSuccessStatusCode)
                 await CargarHistorial();
             else
-                errorMsg = "No se pudo eliminar la versiÛn.";
+                errorMsg = "No se pudo eliminar la versi√≥n.";
         }
         catch (Exception ex)
         {
