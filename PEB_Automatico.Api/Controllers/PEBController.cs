@@ -68,7 +68,12 @@ namespace PEB_Automatico.Api.Controllers
                     messages = new[]
                     {
                         new OllamaMessage { role = "system", content = systemPrompt },
-                        new OllamaMessage { role = "user",   content = request.TextoEIR }
+                        new OllamaMessage { role = "user",   content =
+                            "INSTRUCCION CRITICA: Analiza el EIR dentro de <eir_document> y genera un PEB en espanol.\n"
+                            + "Tu respuesta DEBE seguir EXACTAMENTE el esquema del system prompt.\n"
+                            + "PROHIBIDO copiar la estructura del EIR. El JSON DEBE comenzar con: {\"proyecto\": ...\n\n"
+                            + "<eir_document>\n" + request.TextoEIR + "\n</eir_document>\n\n"
+                            + "Genera ahora el PEB completo. Primera clave obligatoria: \"proyecto\". Empieza con {\"proyecto\":" }
                     },
                     format = "json",
                     temperature = 0.0,
@@ -161,11 +166,14 @@ namespace PEB_Automatico.Api.Controllers
             // Wrap EIR in XML tags and repeat JSON instruction before and after.
             // This is the most reliable pattern for forcing JSON output in streaming mode.
             var userContent =
-                "INSTRUCCION: Responde UNICAMENTE con JSON valido segun el esquema del system prompt. Sin texto. Sin markdown.\n\n"
+                "INSTRUCCION CRITICA: Analiza el EIR dentro de <eir_document> y genera un PEB en espanol.\n"
+                + "Tu respuesta DEBE seguir EXACTAMENTE el esquema del system prompt.\n"
+                + "PROHIBIDO copiar la estructura del EIR. PROHIBIDO usar campos como 'EIR', 'BIMRequirements', 'ProjectClient'.\n"
+                + "El JSON de salida DEBE comenzar con: {\"proyecto\": ...\n\n"
                 + "<eir_document>\n"
                 + eirText
                 + "\n</eir_document>\n\n"
-                + "Genera el PEB completo en JSON. Empieza AHORA con {";
+                + "Genera ahora el PEB completo. Primera clave obligatoria: \"proyecto\". Empieza con {\"proyecto\":";
 
             var requestBody = new OllamaRequest
             {
@@ -186,6 +194,9 @@ namespace PEB_Automatico.Api.Controllers
                 Content = new StringContent(
                     JsonSerializer.Serialize(requestBody), Encoding.UTF8, "application/json")
             };
+
+            _logger.LogInformation("Stream userContent (primeros 200c): {Msg}",
+                userContent.Length > 200 ? userContent[..200] : userContent);
 
             // format="json" guarantees Ollama starts the response with '{'. No pre-fill needed.
             var fullJson = new StringBuilder();
@@ -345,7 +356,7 @@ namespace PEB_Automatico.Api.Controllers
             await response.Body.FlushAsync(ct);
         }
 
-        // ?? Endpoint: generar Word .docx desde PEBContrato ???????????????????
+        // Endpoint: generar Word .docx desde PEBContrato
         [HttpPost("generar-word")]
         public IActionResult GenerarWord([FromBody] PEBContrato peb)
         {
@@ -369,7 +380,7 @@ namespace PEB_Automatico.Api.Controllers
             }
         }
 
-        // Endpoint: validación EIR ? PEB (Mejora 1)
+        // Endpoint: validacion EIR -> PEB (Mejora 1)
         [HttpPost("validar")]
         public ActionResult<ValidacionEIR> ValidarEIR([FromBody] ValidarEIRRequest request)
         {
@@ -441,156 +452,72 @@ namespace PEB_Automatico.Api.Controllers
 
         // Fallback hardcoded prompt (used only if Prompts/base_iso19650.txt is missing)
         private static string BuildSystemPromptFallback() =>
-            "Eres un BIM Manager Senior certificado ISO 19650-2 y experto en la Estrategia Nacional Plan BIM Peru (MEF, D.S. 329-2020-EF).\n"
-          + "Analiza el EIR y genera un PEB completo segun el Formato N° 05 MEF / ISO 19650-2 Anexo A.\n\n"
-          + "REGLA ABSOLUTA: Responde EXCLUSIVAMENTE con JSON valido. CERO texto adicional. CERO markdown. Empieza con { y termina con }.\n"
-          + "Rellena TODOS los campos. Nunca uses null. Si no hay dato explicito usa estandares profesionales ISO 19650 / Plan BIM Peru.\n\n"
-          + "ESTRUCTURA JSON REQUERIDA:\n"
+            // ============================================================
+            // ROL Y ENFOQUE: TRANSCRIPTOR EXPERTO (no generador)
+            // ============================================================
+            "Eres un BIM Manager Senior certificado ISO 19650-2 y experto en Plan BIM Peru (MEF D.S. 329-2020-EF).\n"
+          + "Tu tarea NO es generar datos inventados. Tu tarea es actuar como un TRANSCRIPTOR EXPERTO:\n"
+          + "1. Leer el texto de entrada (puede ser un EIR formal, una redaccion informal, notas de WhatsApp, un parrafo desordenado, o cualquier descripcion de proyecto).\n"
+          + "2. IDENTIFICAR, EXTRAER y CLASIFICAR cada dato mencionado dentro de la estructura JSON del PEB.\n"
+          + "3. Si el usuario menciona algo de forma vaga (ej: 'una torre en Lima'), interpretarlo segun ISO 19650-2 y Plan BIM Peru.\n"
+          + "4. Si un dato NO existe en el texto de entrada, usar exactamente: \"No especificado en EIR\". NUNCA inventar datos.\n"
+          + "5. El campo 'confianza' indica la certeza de cada dato: Alta=dato literal en el texto | Media=inferido del contexto | Baja=valor por defecto ISO 19650.\n\n"
+          // ============================================================
+          // REGLAS DE ORO PARA JSON VALIDO
+          // ============================================================
+          + "REGLAS DE ORO (incumplirlas causa error critico):\n"
+          + "R1: Responde EXCLUSIVAMENTE con JSON valido RFC 8259. Cero texto fuera del JSON. Cero markdown. Cero bloques ```.\n"
+          + "R2: Empieza con { y termina con }. Primera clave obligatoria: \"proyecto\".\n"
+          + "R3: TODOS los nombres de propiedad entre comillas dobles. PROHIBIDO: .LOD200, .nombre, cualquier punto antes de una clave.\n"
+          + "R4: Nunca uses null. Nunca uses undefined. Solo strings, numbers, arrays u objects.\n"
+          + "R5: \"proyecto\" y \"fase\" son SIEMPRE strings simples, nunca objetos.\n"
+          + "   CORRECTO:  \"proyecto\": \"Edificio Las Colinas\"\n"
+          + "   INCORRECTO: \"proyecto\": { \"nombre\": \"Edificio Las Colinas\" }\n"
+          + "R6: Todos los arrays deben cerrarse con ]. Todos los objetos con }. No dejes JSON truncado.\n\n"
+          // ============================================================
+          // SINONIMOS ACEPTADOS (deteccion automatica de campos)
+          // ============================================================
+          + "DETECCION AUTOMATICA DE CAMPOS - si el texto usa estos terminos, mapealos al campo correcto:\n"
+          + "  'nombre del proyecto' | 'edificio' | 'obra' | 'titulo'  ->  infoProyecto.nombreProyecto\n"
+          + "  'cliente' | 'promotor' | 'comitente' | 'propietario' | 'dueno'  ->  infoProyecto.cliente\n"
+          + "  'ubicacion' | 'direccion' | 'lugar' | 'ciudad' | 'donde'  ->  infoProyecto.ubicacion\n"
+          + "  'presupuesto' | 'costo' | 'monto' | 'inversion'  ->  infoProyecto.presupuestoReferencial\n"
+          + "  'software' | 'programa' | 'herramienta'  ->  estandares.softwareModelado\n"
+          + "  'plazo' | 'duracion' | 'entrega' | 'cuando termina'  ->  infoProyecto.fechaFin\n"
+          + "  'responsable BIM' | 'coordinador' | 'gestor BIM' | 'lider'  ->  equipoEjecucion[].rolOficial\n"
+          + "  'plataforma' | 'nube' | 'CDE' | 'repositorio' | 'BIM 360' | 'ACC'  ->  configCDE.plataforma\n\n"
+          // ============================================================
+          // ESTRUCTURA JSON REQUERIDA
+          // ============================================================
+          + "ESTRUCTURA JSON REQUERIDA (todos los campos obligatorios, extraer del texto o usar 'No especificado en EIR'):\n"
           + "{\n"
-          + "  \"proyecto\": \"<nombre>\",\n"
-          + "  \"fase\": \"<ej: Fase 2 - Diseno Ejecutivo>\",\n"
+          + "  \"proyecto\": \"<string: nombre del proyecto extraido del texto>\",\n"
+          + "  \"fase\": \"<string: fase del proyecto, ej: Expediente Tecnico, Construccion>\",\n"
           + "  \"infoProyecto\": {\n"
-          + "    \"codigoCui\": \"<codigo Invierte.pe o SNIP>\",\n"
-          + "    \"idProyecto\": \"<ej: PRY-2025-001>\",\n"
-          + "    \"nombreProyecto\": \"<nombre completo>\",\n"
-          + "    \"descripcion\": \"<alcance>\",\n"
-          + "    \"cliente\": \"<nombre>\",\n"
-          + "    \"entidadEjecutora\": \"<ej: Municipalidad Provincial de Lima>\",\n"
-          + "    \"contactoCliente\": \"<nombre y correo>\",\n"
-          + "    \"faseIso19650\": \"<ej: Fase 2 - Diseno>\",\n"
-          + "    \"ubicacion\": \"<ciudad, pais>\",\n"
-          + "    \"departamento\": \"<ej: Lima>\",\n"
-          + "    \"provincia\": \"<ej: Lima>\",\n"
-          + "    \"distrito\": \"<ej: Miraflores>\",\n"
-          + "    \"direccionObra\": \"<direccion completa>\",\n"
-          + "    \"sistemaCoordenadas\": \"WGS84 / UTM Zona 18S\",\n"
-          + "    \"numeroContrato\": \"<numero>\",\n"
-          + "    \"fechaInicio\": \"<YYYY-MM-DD>\",\n"
-          + "    \"fechaFin\": \"<YYYY-MM-DD>\",\n"
-          + "    \"presupuestoReferencial\": \"<ej: S/ 5,000,000>\",\n"
-          + "    \"disciplinas\": \"ARQ, EST, MEP\",\n"
-          + "    \"nivelGobierno\": \"<Local / Regional / Nacional>\"\n"
+          + "    \"confianza\": \"Alta|Media|Baja\", \"motivoConfianza\": \"<razon>\",\n"
+          + "    \"codigoCui\": \"<string>\", \"idProyecto\": \"<string>\", \"nombreProyecto\": \"<string>\",\n"
+          + "    \"descripcion\": \"<string>\", \"cliente\": \"<string>\", \"entidadEjecutora\": \"<string>\",\n"
+          + "    \"contactoCliente\": \"<string>\", \"faseIso19650\": \"<string>\",\n"
+          + "    \"ubicacion\": \"<string>\", \"departamento\": \"<string>\", \"provincia\": \"<string>\",\n"
+          + "    \"distrito\": \"<string>\", \"direccionObra\": \"<string>\", \"sistemaCoordenadas\": \"<string>\",\n"
+          + "    \"numeroContrato\": \"<string>\", \"fechaInicio\": \"<string>\", \"fechaFin\": \"<string>\",\n"
+          + "    \"presupuestoReferencial\": \"<string>\", \"disciplinas\": \"<string>\", \"nivelGobierno\": \"<string>\"\n"
           + "  },\n"
-          + "  \"equipoEjecucion\": [\n"
-          + "    { \"rolOficial\": \"Lider BIM\", \"nombre\": \"Por asignar\", \"empresa\": \"Empresa Lider\", \"correo\": \"liderbim@empresa.com\", \"telefono\": \"\", \"certificacion\": \"ISO 19650\", \"disciplina\": \"Gestion\", \"nivelAccesoCDE\": \"Administrador\" },\n"
-          + "    { \"rolOficial\": \"Gestor BIM\", \"nombre\": \"Por asignar\", \"empresa\": \"Empresa Lider\", \"correo\": \"gestorbim@empresa.com\", \"telefono\": \"\", \"certificacion\": \"\", \"disciplina\": \"Gestion\", \"nivelAccesoCDE\": \"Administrador\" },\n"
-          + "    { \"rolOficial\": \"Coordinador BIM\", \"nombre\": \"Por asignar\", \"empresa\": \"Empresa Lider\", \"correo\": \"coordinador@empresa.com\", \"telefono\": \"\", \"certificacion\": \"\", \"disciplina\": \"ARQ\", \"nivelAccesoCDE\": \"Editor\" },\n"
-          + "    { \"rolOficial\": \"Modelador BIM\", \"nombre\": \"Por asignar\", \"empresa\": \"Empresa Lider\", \"correo\": \"modelador@empresa.com\", \"telefono\": \"\", \"certificacion\": \"\", \"disciplina\": \"ARQ\", \"nivelAccesoCDE\": \"Contribuidor\" },\n"
-          + "    { \"rolOficial\": \"Supervisor BIM\", \"nombre\": \"Por asignar\", \"empresa\": \"Cliente\", \"correo\": \"supervisor@cliente.com\", \"telefono\": \"\", \"certificacion\": \"\", \"disciplina\": \"Supervision\", \"nivelAccesoCDE\": \"Lector\" }\n"
-          + "  ],\n"
-          + "  \"matrizRaci\": [\n"
-          + "    { \"hito\": \"Elaboracion del PEB\", \"liderBim\": \"A\", \"gestorBim\": \"R\", \"coordinadorBim\": \"R\", \"modeladorBim\": \"C\", \"supervisorBim\": \"I\", \"cliente\": \"A\" },\n"
-          + "    { \"hito\": \"Modelo BIM LOD 200\", \"liderBim\": \"A\", \"gestorBim\": \"C\", \"coordinadorBim\": \"R\", \"modeladorBim\": \"R\", \"supervisorBim\": \"C\", \"cliente\": \"I\" },\n"
-          + "    { \"hito\": \"Coordinacion MEP LOD 300\", \"liderBim\": \"A\", \"gestorBim\": \"C\", \"coordinadorBim\": \"R\", \"modeladorBim\": \"R\", \"supervisorBim\": \"C\", \"cliente\": \"I\" },\n"
-          + "    { \"hito\": \"Entrega Final As-Built\", \"liderBim\": \"A\", \"gestorBim\": \"R\", \"coordinadorBim\": \"R\", \"modeladorBim\": \"C\", \"supervisorBim\": \"A\", \"cliente\": \"A\" }\n"
-          + "  ],\n"
-          + "  \"objetivosBim\": [\n"
-          + "    { \"prioridad\": \"Alta\", \"usoBim\": \"Modelado BIM\", \"descripcion\": \"<objetivo>\", \"usosBim\": \"<usos>\", \"fase\": \"Diseno\", \"responsable\": \"Coordinador BIM\", \"software\": \"Revit 2024\" }\n"
-          + "  ],\n"
-          + "  \"hitosEntrega\": [\n"
-          + "    { \"nombre\": \"Modelo Conceptual ARQ\", \"fecha\": \"<YYYY-MM-DD>\", \"fase\": \"Fase 1\", \"entregable\": \"Modelo BIM Arquitectonico\", \"formato\": \".rvt, .ifc, .pdf\", \"loinAlfanumerico\": \"LOI 2\", \"loinGeometrico\": \"LOD 200\", \"disciplinas\": \"ARQ\", \"responsable\": \"Coordinador BIM\", \"criteriosAceptacion\": \"Sin clashes criticos\", \"estadoCDE\": \"SHA\" }\n"
-          + "  ],\n"
-          + "  \"configCDE\": {\n"
-          + "    \"plataforma\": \"Autodesk Construction Cloud (ACC)\",\n"
-          + "    \"urlCDE\": \"https://acc.autodesk.com/proyecto\",\n"
-          + "    \"administrador\": \"<nombre del BIM Manager>\",\n"
-          + "    \"descripcionWIP\": \"Trabajo en Progreso — edicion activa del autor\",\n"
-          + "    \"descripcionSHA\": \"Compartido — en revision por Coordinador BIM\",\n"
-          + "    \"descripcionPUB\": \"Publicado — aprobado y liberado al cliente\",\n"
-          + "    \"descripcionARCH\": \"Archivado — version historica inmutable\",\n"
-          + "    \"contenedoresWIP\": \"WIP/ARQ, WIP/EST, WIP/MEP\",\n"
-          + "    \"contenedoresSHA\": \"SHA/Coordinacion\",\n"
-          + "    \"contenedoresPUB\": \"PUB/Entregables\",\n"
-          + "    \"contenedoresARCH\": \"ARCH/Historico\",\n"
-          + "    \"politicaVersionado\": \"Revision alfabetica A,B,C para WIP; numerica 01,02 para PUB\",\n"
-          + "    \"politicaBackup\": \"Backup diario automatico en CDE + copia local semanal\"\n"
-          + "  },\n"
-          + "  \"normas\": {\n"
-          + "    \"patronNomenclatura\": \"[Proyecto]-[Orig]-[Zona]-[Nivel]-[Tipo]-[Disc]-[Num]\",\n"
-          + "    \"ejemploNomenclatura\": \"<ej: HOSP-ABC-Z01-N03-MOD-ARQ-0001.rvt>\",\n"
-          + "    \"codigoProyecto\": \"<ej: HOSP>\",\n"
-          + "    \"codigosDisciplina\": \"ARQ=Arquitectura, EST=Estructura, MEP=Instalaciones\",\n"
-          + "    \"codigosTipoDocumento\": \"MOD=Modelo, PLN=Plano, ESP=Especificacion\",\n"
-          + "    \"codigosZona\": \"Z01=Bloque A, Z02=Bloque B\",\n"
-          + "    \"codigosNivel\": \"N00=Sotano, N01=Piso 1, N02=Piso 2\",\n"
-          + "    \"sistemaClasificacion\": \"OmniClass 2012 / Uniclass 2015\",\n"
-          + "    \"tablaOmniClass21\": \"21-01 02 00 Substructure, 21-02 10 00 Shell, 21-03 00 00 Interiors\",\n"
-          + "    \"tablaOmniClass23\": \"23-13 31 00 Concrete, 23-17 00 00 Steel, 23-21 11 00 Plumbing\",\n"
-          + "    \"versionUniclass\": \"Uniclass 2015 Rev 1.7\",\n"
-          + "    \"metodosValidacion\": \"Clash Detection Navisworks, COBie, IFC Validation Solibri\",\n"
-          + "    \"frecuenciaRevision\": \"Quincenal y antes de cada hito de entrega\",\n"
-          + "    \"herramientaClash\": \"Navisworks Manage 2024\",\n"
-          + "    \"herramientaValidacion\": \"Solibri Office / BIMCollab Zoom\",\n"
-          + "    \"responsableQC\": \"Coordinador BIM\"\n"
-          + "  },\n"
-          + "  \"reglasAuditoria\": [\n"
-          + "    { \"categoriaRevit\": \"OST_Walls\", \"parametroRequerido\": \"Uniclass_Code\", \"tipoDato\": \"String\", \"condicion\": \"No_Vacio\", \"valorEsperado\": \"N/A\", \"codigoOmniClass\": \"21-02 10 10\" },\n"
-          + "    { \"categoriaRevit\": \"OST_Doors\", \"parametroRequerido\": \"ID_Elemento\", \"tipoDato\": \"String\", \"condicion\": \"No_Vacio\", \"valorEsperado\": \"N/A\", \"codigoOmniClass\": \"21-03 12 00\" },\n"
-          + "    { \"categoriaRevit\": \"OST_Floors\", \"parametroRequerido\": \"Nivel_Referencia\", \"tipoDato\": \"String\", \"condicion\": \"No_Vacio\", \"valorEsperado\": \"N/A\", \"codigoOmniClass\": \"21-03 31 00\" },\n"
-          + "    { \"categoriaRevit\": \"OST_StructuralColumns\", \"parametroRequerido\": \"OmniClass_Code\", \"tipoDato\": \"String\", \"condicion\": \"No_Vacio\", \"valorEsperado\": \"N/A\", \"codigoOmniClass\": \"21-01 12 20\" }\n"
-          + "  ],\n"
-          + "  \"gestionInfo\": {\n"
-          + "    \"plataformaCDE\": \"Autodesk Construction Cloud (ACC)\",\n"
-          + "    \"urlCDE\": \"https://acc.autodesk.com/proyecto\",\n"
-          + "    \"administradorCDE\": \"<nombre>\",\n"
-          + "    \"estadoWIP\": \"Trabajo en progreso\",\n"
-          + "    \"estadoShared\": \"Compartido — en revision\",\n"
-          + "    \"estadoPublished\": \"Publicado — aprobado\",\n"
-          + "    \"estadoArchived\": \"Archivado\",\n"
-          + "    \"patronNombramiento\": \"[PROJ]-[ORIG]-[DISC]-[TYPE]-[ZONE]-[LEV]-[SEQ]\",\n"
-          + "    \"ejemploNombramiento\": \"HOSP-ABC-ARQ-MOD-Z01-N03-0001.rvt\",\n"
-          + "    \"codigosDisciplina\": \"ARQ, EST, MEP\",\n"
-          + "    \"codigosTipoDocumento\": \"MOD=Modelo, PLN=Plano\",\n"
-          + "    \"codigosEstado\": \"S0=WIP, S1=SHA, S2=PUB\",\n"
-          + "    \"politicaVersionado\": \"A,B,C para WIP; 01,02 para PUB\",\n"
-          + "    \"politicaBackup\": \"Backup diario CDE + copia semanal local\"\n"
-          + "  },\n"
-          + "  \"matrizResponsabilidades\": [\n"
-          + "    { \"rol\": \"BIM Manager\", \"nombre\": \"Por asignar\", \"empresa\": \"Empresa Lider\", \"correo\": \"bimmanager@empresa.com\", \"funciones\": \"Liderar estrategia BIM y CDE\", \"nivelAccesoCDE\": \"Administrador\", \"raci\": \"A\" },\n"
-          + "    { \"rol\": \"Coordinador BIM\", \"nombre\": \"Por asignar\", \"empresa\": \"Empresa Lider\", \"correo\": \"coordinador@empresa.com\", \"funciones\": \"Coordinar disciplinas y clash detection\", \"nivelAccesoCDE\": \"Editor\", \"raci\": \"R\" }\n"
-          + "  ],\n"
-          + "  \"estandares\": {\n"
-          + "    \"versionRevit\": \"Revit 2024\",\n"
-          + "    \"softwareModelado\": \"Revit 2024, AutoCAD 2024\",\n"
-          + "    \"softwareCoordinacion\": \"Navisworks Manage 2024\",\n"
-          + "    \"sistemaClasificacion\": \"OmniClass 2012 / Uniclass 2015\",\n"
-          + "    \"unidadesMedida\": \"SI - metros y kilogramos\",\n"
-          + "    \"formatoIntercambio\": \"IFC 4.0\",\n"
-          + "    \"esquemaIfc\": \"IFC4 ADD2 TC1\",\n"
-          + "    \"nivelInformacion\": \"LOD 300 / LOI 3\",\n"
-          + "    \"nomenclaturaArchivos\": \"[Proyecto]-[Disc]-[Tipo]-[Zona]-[Nivel]\",\n"
-          + "    \"esquemaNomenclatura\": \"HOSP-ARQ-MOD-Z01-N03-0001.rvt\",\n"
-          + "    \"pluginsRequeridos\": \"Dynamo 2.x, BIMcollab Zoom 6.x\",\n"
-          + "    \"plantillasRevit\": \"plantilla corporativa ISO19650.rte\",\n"
-          + "    \"bibliotecaFamilias\": \"biblioteca ISO 19650 corporativa v3\"\n"
-          + "  },\n"
-          + "  \"colaboracion\": {\n"
-          + "    \"plataformaCDE\": \"Autodesk Construction Cloud (ACC)\",\n"
-          + "    \"urlCDE\": \"https://acc.autodesk.com/proyecto\",\n"
-          + "    \"flujoAprobacion\": \"WIP > SHA > PUB > ARCH\",\n"
-          + "    \"frecuenciaCoordinacion\": \"Reunion BIM semanal\",\n"
-          + "    \"herramientaClash\": \"Navisworks Manage 2024\",\n"
-          + "    \"frecuenciaClash\": \"Quincenal\",\n"
-          + "    \"protocoloComunicacion\": \"Microsoft Teams + correo oficial\",\n"
-          + "    \"herramientaRFI\": \"Autodesk Construction Cloud RFIs\",\n"
-          + "    \"procesoRFI\": \"RFI emitido > 48h respuesta > cierre en CDE\"\n"
-          + "  },\n"
-          + "  \"infraestructura\": {\n"
-          + "    \"hardwareMinimo\": \"Intel Core i7 12a gen, RAM 32 GB, GPU 8 GB VRAM\",\n"
-          + "    \"sistemaOperativo\": \"Windows 10/11 64-bit\",\n"
-          + "    \"almacenamientoLocal\": \"SSD NVMe 500 GB minimo\",\n"
-          + "    \"conexionRed\": \"100 Mbps simetrico\",\n"
-          + "    \"pluginsRevit\": \"Dynamo 2.x, BIMcollab Zoom 6.x, Enscape 3.x\",\n"
-          + "    \"softwareAdicional\": \"Navisworks Manage 2024, Solibri Office\",\n"
-          + "    \"seguridad\": \"VPN corporativa, autenticacion 2FA en CDE\",\n"
-          + "    \"capacitacion\": \"8h taller ISO 19650, 4h taller CDE\"\n"
-          + "  }\n"
+          + "  \"equipoEjecucion\": [{\"rolOficial\":\"<string>\",\"nombre\":\"<string>\",\"empresa\":\"<string>\",\"correo\":\"<string>\",\"telefono\":\"<string>\",\"certificacion\":\"<string>\",\"disciplina\":\"<string>\",\"nivelAccesoCDE\":\"<string>\"}],\n"
+          + "  \"matrizRaci\": [{\"hito\":\"<string>\",\"liderBim\":\"<string>\",\"gestorBim\":\"<string>\",\"coordinadorBim\":\"<string>\",\"modeladorBim\":\"<string>\",\"supervisorBim\":\"<string>\",\"cliente\":\"<string>\"}],\n"
+          + "  \"objetivosBim\": [{\"confianza\":\"<string>\",\"motivoConfianza\":\"<string>\",\"prioridad\":\"<string>\",\"usoBim\":\"<string>\",\"descripcion\":\"<string>\",\"usosBim\":\"<string>\",\"fase\":\"<string>\",\"responsable\":\"<string>\",\"software\":\"<string>\"}],\n"
+          + "  \"hitosEntrega\": [{\"confianza\":\"<string>\",\"motivoConfianza\":\"<string>\",\"nombre\":\"<string>\",\"fecha\":\"<string>\",\"fase\":\"<string>\",\"entregable\":\"<string>\",\"formato\":\"<string>\",\"loinAlfanumerico\":\"<string>\",\"loinGeometrico\":\"<string>\",\"disciplinas\":\"<string>\",\"responsable\":\"<string>\",\"criteriosAceptacion\":\"<string>\",\"estadoCDE\":\"<string>\"}],\n"
+          + "  \"configCDE\": {\"plataforma\":\"<string>\",\"urlCDE\":\"<string>\",\"administrador\":\"<string>\",\"descripcionWIP\":\"<string>\",\"descripcionSHA\":\"<string>\",\"descripcionPUB\":\"<string>\",\"descripcionARCH\":\"<string>\",\"contenedoresWIP\":\"<string>\",\"contenedoresSHA\":\"<string>\",\"contenedoresPUB\":\"<string>\",\"contenedoresARCH\":\"<string>\",\"politicaVersionado\":\"<string>\",\"politicaBackup\":\"<string>\"},\n"
+          + "  \"normas\": {\"confianza\":\"<string>\",\"motivoConfianza\":\"<string>\",\"patronNomenclatura\":\"<string>\",\"ejemploNomenclatura\":\"<string>\",\"codigoProyecto\":\"<string>\",\"codigosDisciplina\":\"<string>\",\"codigosTipoDocumento\":\"<string>\",\"codigosZona\":\"<string>\",\"codigosNivel\":\"<string>\",\"sistemaClasificacion\":\"<string>\",\"tablaOmniClass21\":\"<string>\",\"tablaOmniClass23\":\"<string>\",\"versionUniclass\":\"<string>\",\"metodosValidacion\":\"<string>\",\"frecuenciaRevision\":\"<string>\",\"herramientaClash\":\"<string>\",\"herramientaValidacion\":\"<string>\",\"responsableQC\":\"<string>\"},\n"
+          + "  \"reglasAuditoria\": [{\"categoriaRevit\":\"<string>\",\"parametroRequerido\":\"<string>\",\"tipoDato\":\"<string>\",\"condicion\":\"<string>\",\"valorEsperado\":\"<string>\",\"codigoOmniClass\":\"<string>\"}],\n"
+          + "  \"gestionInfo\": {\"plataformaCDE\":\"<string>\",\"urlCDE\":\"<string>\",\"administradorCDE\":\"<string>\",\"estadoWIP\":\"<string>\",\"estadoShared\":\"<string>\",\"estadoPublished\":\"<string>\",\"estadoArchived\":\"<string>\",\"patronNombramiento\":\"<string>\",\"ejemploNombramiento\":\"<string>\",\"codigosDisciplina\":\"<string>\",\"codigosTipoDocumento\":\"<string>\",\"codigosEstado\":\"<string>\",\"politicaVersionado\":\"<string>\",\"politicaBackup\":\"<string>\"},\n"
+          + "  \"matrizResponsabilidades\": [{\"rol\":\"<string>\",\"nombre\":\"<string>\",\"empresa\":\"<string>\",\"correo\":\"<string>\",\"funciones\":\"<string>\",\"nivelAccesoCDE\":\"<string>\",\"raci\":\"<string>\"}],\n"
+          + "  \"estandares\": {\"versionRevit\":\"<string>\",\"softwareModelado\":\"<string>\",\"softwareCoordinacion\":\"<string>\",\"sistemaClasificacion\":\"<string>\",\"unidadesMedida\":\"<string>\",\"formatoIntercambio\":\"<string>\",\"esquemaIfc\":\"<string>\",\"nivelInformacion\":\"<string>\",\"nomenclaturaArchivos\":\"<string>\",\"esquemaNomenclatura\":\"<string>\",\"pluginsRequeridos\":\"<string>\",\"plantillasRevit\":\"<string>\",\"bibliotecaFamilias\":\"<string>\"},\n"
+          + "  \"colaboracion\": {\"plataformaCDE\":\"<string>\",\"urlCDE\":\"<string>\",\"flujoAprobacion\":\"<string>\",\"frecuenciaCoordinacion\":\"<string>\",\"herramientaClash\":\"<string>\",\"frecuenciaClash\":\"<string>\",\"protocoloComunicacion\":\"<string>\",\"herramientaRFI\":\"<string>\",\"procesoRFI\":\"<string>\"},\n"
+          + "  \"infraestructura\": {\"hardwareMinimo\":\"<string>\",\"sistemaOperativo\":\"<string>\",\"almacenamientoLocal\":\"<string>\",\"conexionRed\":\"<string>\",\"pluginsRevit\":\"<string>\",\"softwareAdicional\":\"<string>\",\"seguridad\":\"<string>\",\"capacitacion\":\"<string>\"}\n"
           + "}\n\n"
-          + "Categorias Revit: muros=OST_Walls, puertas=OST_Doors, ventanas=OST_Windows, columnas=OST_StructuralColumns, "
-          + "vigas=OST_StructuralFraming, losas=OST_Floors, techos=OST_Roofs, tuberias=OST_PipeCurves, ductos=OST_DuctCurves, luminarias=OST_LightingFixtures.\n"
-          + "Condiciones: No_Vacio, Mayor_Que, Menor_Que, Igual_a, Contiene, Es_Verdadero.\n"
-          + "Codigos OmniClass Table 21 frecuentes: 21-01=Substructure, 21-02=Shell, 21-03=Interiors, 21-04=Services, 21-05=Equipment.\n"
-          + "Usos BIM Plan BIM Peru: Modelado BIM, Coordinacion 3D, Deteccion de Interferencias, Planificacion 4D, Gestion de Costos 5D, Modelo As-Built, Generacion de Planos 2D, Presupuesto de Obra.";
+          + "Categorias Revit validas: OST_Walls,OST_Doors,OST_Windows,OST_Floors,OST_Roofs,OST_StructuralColumns,OST_StructuralFraming,OST_PipeCurves,OST_DuctCurves,OST_LightingFixtures\n"
+          + "Condiciones auditoria: No_Vacio,Mayor_Que,Menor_Que,Igual_a,Contiene,Es_Verdadero";
 
         // Robust JSON extractor: handles markdown fences, leading text, trailing commas
         private static readonly JsonSerializerOptions _tolerantOpts = new()
@@ -614,6 +541,23 @@ namespace PEB_Automatico.Api.Controllers
                 return null;
             }
 
+            // PIPELINE DE LIMPIEZA Y NORMALIZACION (orden importante)
+
+            // Paso 1: corregir nombres de propiedad invalidos (.LOD200: -> "LOD200":)
+            json = SanitizarJsonDelModelo(json);
+
+            // Paso 2: remapear sinonimos/aliases al nombre canonico de PEBContrato
+            // (ej: "nombre_del_proyecto" -> "proyecto", "etapa" -> "fase")
+            json = MapeoInteligente(json, logger);
+
+            // Paso 3: aplanar campos escalares que el modelo devuelve como objetos anidados
+            // (ej: "proyecto": { "nombre": "X" } -> "proyecto": "X")
+            json = NormalizarCamposEscalares(json, logger);
+
+            // Paso 4 (red de seguridad): mismo aplanado via Regex puro,
+            // por si NormalizarCamposEscalares no pudo parsear el JSON
+            json = AplanarCamposEscalaresConRegex(json);
+
             try
             {
                 var contrato = JsonSerializer.Deserialize<PEBContrato>(json, _tolerantOpts);
@@ -633,6 +577,250 @@ namespace PEB_Automatico.Api.Controllers
                 return null;
             }
         }
+
+        /// <summary>
+        /// Detects root-level fields that PEBContrato expects as plain strings but the model
+        /// returns as JSON objects or arrays. Flattens them to a representative string value
+        /// so deserialization never fails with "Cannot get value of StartObject as string".
+        /// </summary>
+        private static string NormalizarCamposEscalares(string json, ILogger logger)
+        {
+            // Root-level string fields that the model sometimes returns as objects or arrays.
+            var camposEsperadosComoString = new[] { "proyecto", "fase" };
+
+            try
+            {
+                using var doc = JsonDocument.Parse(json, new JsonDocumentOptions
+                {
+                    AllowTrailingCommas = true,
+                    CommentHandling = JsonCommentHandling.Skip
+                });
+
+                var root = doc.RootElement;
+                if (root.ValueKind != JsonValueKind.Object)
+                    return json;
+
+                bool needsFix = false;
+                foreach (var campo in camposEsperadosComoString)
+                {
+                    if (root.TryGetProperty(campo, out var el) &&
+                        (el.ValueKind == JsonValueKind.Object || el.ValueKind == JsonValueKind.Array))
+                    {
+                        needsFix = true;
+                        break;
+                    }
+                }
+
+                if (!needsFix) return json;
+
+                // Rebuild the root object replacing offending fields with flattened strings
+                using var ms = new System.IO.MemoryStream();
+                using var writer = new Utf8JsonWriter(ms, new JsonWriterOptions { SkipValidation = true });
+
+                writer.WriteStartObject();
+                foreach (var prop in root.EnumerateObject())
+                {
+                    bool isCampoEscalar = Array.Exists(camposEsperadosComoString,
+                        c => string.Equals(c, prop.Name, StringComparison.OrdinalIgnoreCase));
+
+                    if (isCampoEscalar &&
+                        (prop.Value.ValueKind == JsonValueKind.Object ||
+                         prop.Value.ValueKind == JsonValueKind.Array))
+                    {
+                        // Extract the best representative string from the object
+                        var valor = ExtraerStringRepresentativo(prop.Value, prop.Name);
+                        logger.LogWarning(
+                            "NormalizarCamposEscalares: campo '{Campo}' era {Tipo}, aplanado a: \"{Valor}\"",
+                            prop.Name, prop.Value.ValueKind, valor);
+                        writer.WriteString(prop.Name, valor);
+                    }
+                    else
+                    {
+                        prop.WriteTo(writer);
+                    }
+                }
+                writer.WriteEndObject();
+                writer.Flush();
+
+                return Encoding.UTF8.GetString(ms.ToArray());
+            }
+            catch (JsonException)
+            {
+                // If the JSON is too malformed even for JsonDocument, return as-is
+                // and let the main deserializer produce the proper error.
+                return json;
+            }
+        }
+
+        /// <summary>
+        /// Given a JsonElement that is an object (or array), extracts the most meaningful
+        /// string representation. For objects, looks for common name-like keys first.
+        /// </summary>
+        private static string ExtraerStringRepresentativo(JsonElement el, string fieldName)
+        {
+            if (el.ValueKind == JsonValueKind.Object)
+            {
+                // Priority: keys that are likely to carry a project/phase name
+                var prioridad = new[]
+                {
+                    "nombre del proyecto", "nombre_proyecto", "nombreProyecto",
+                    "nombre", "name", "titulo", "title",
+                    "fase", "phase", "descripcion", "description",
+                    "organismo promotor", "cliente"
+                };
+
+                foreach (var key in prioridad)
+                {
+                    if (el.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.String)
+                    {
+                        var s = v.GetString();
+                        if (!string.IsNullOrWhiteSpace(s)) return s;
+                    }
+                }
+
+                // Fallback: concatenate all string values in the object
+                var parts = new List<string>();
+                foreach (var p in el.EnumerateObject())
+                {
+                    if (p.Value.ValueKind == JsonValueKind.String)
+                    {
+                        var s = p.Value.GetString();
+                        if (!string.IsNullOrWhiteSpace(s))
+                            parts.Add(s);
+                    }
+                }
+                if (parts.Count > 0)
+                    return string.Join(" - ", parts);
+            }
+            else if (el.ValueKind == JsonValueKind.Array)
+            {
+                var parts = new List<string>();
+                foreach (var item in el.EnumerateArray())
+                {
+                    if (item.ValueKind == JsonValueKind.String)
+                    {
+                        var s = item.GetString();
+                        if (!string.IsNullOrWhiteSpace(s))
+                            parts.Add(s);
+                    }
+                }
+                if (parts.Count > 0)
+                    return string.Join(", ", parts);
+            }
+
+            return "No especificado en EIR";
+        }
+
+        // Fixes invalid property names emitted by the model, e.g.:
+        //   .LOD200: "value"  ->  "LOD200": "value"
+        private static string SanitizarJsonDelModelo(string json) =>
+            Regex.Replace(json, @"\.\s*([A-Za-z_][A-Za-z0-9_]*)\s*:", "\"$1\":");
+
+        /// <summary>
+        /// Last-resort Regex fallback: when NormalizarCamposEscalares cannot parse the JSON
+        /// (e.g. due to special/non-ASCII characters), this replaces known scalar fields that
+        /// contain nested objects with a flat string extracted from the first string value inside.
+        /// Example:  "proyecto": { "nombre del proyecto": "Edificio X" }
+        ///        ->  "proyecto": "Edificio X"
+        /// </summary>
+        private static string AplanarCamposEscalaresConRegex(string json)
+        {
+            var campos = new[] { "proyecto", "fase" };
+            foreach (var campo in campos)
+            {
+                // Match "campo": { ... } where the value is an object (non-nested only)
+                var pattern = $@"""({campo})""\s*:\s*\{{([^{{}}]*)\}}";
+                json = Regex.Replace(json, pattern, m =>
+                {
+                    var inner = m.Groups[2].Value;
+                    // Extract the first string value inside the object
+                    var firstVal = Regex.Match(inner, @"""[^""]+?""\s*:\s*""([^""]+?)""");
+                    var valor = firstVal.Success ? firstVal.Groups[1].Value : "No especificado en EIR";
+                    return $@"""{m.Groups[1].Value}"": ""{EscapeJsonString(valor)}""";
+                }, RegexOptions.IgnoreCase);
+            }
+            return json;
+        }
+
+        /// <summary>
+        /// Intelligent field remapper: after deserializing into a JsonNode (flexible),
+        /// searches for common synonyms/aliases the model might have used and maps them
+        /// to the canonical PEBContrato field names before final deserialization.
+        /// This allows free-text inputs where the AI names fields differently.
+        /// </summary>
+        private static string MapeoInteligente(string json, ILogger logger)
+        {
+            // Synonym dictionary: alias -> canonical field name (all lowercase for matching)
+            var sinonimos = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                { "nombre_del_proyecto",  "proyecto" },
+                { "nombre del proyecto",  "proyecto" },
+                { "nombre_proyecto",      "proyecto" },
+                { "nombreproyecto",       "proyecto" },
+                { "edificio",             "proyecto" },
+                { "obra",                 "proyecto" },
+                { "titulo",               "proyecto" },
+                { "etapa",                "fase" },
+                { "stage",                "fase" },
+            };
+
+            try
+            {
+                using var doc = JsonDocument.Parse(json, new JsonDocumentOptions
+                {
+                    AllowTrailingCommas = true,
+                    CommentHandling = JsonCommentHandling.Skip
+                });
+
+                var root = doc.RootElement;
+                if (root.ValueKind != JsonValueKind.Object) return json;
+
+                // Check if any synonym key exists at root
+                bool needsRemap = false;
+                foreach (var prop in root.EnumerateObject())
+                {
+                    if (sinonimos.ContainsKey(prop.Name)) { needsRemap = true; break; }
+                }
+                if (!needsRemap) return json;
+
+                // Rebuild JSON replacing synonym keys with canonical names
+                using var ms = new System.IO.MemoryStream();
+                using var writer = new Utf8JsonWriter(ms, new JsonWriterOptions { SkipValidation = true });
+                writer.WriteStartObject();
+
+                var escritos = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var prop in root.EnumerateObject())
+                {
+                    var canonicalName = sinonimos.TryGetValue(prop.Name, out var mapped) ? mapped : prop.Name;
+
+                    // Avoid duplicate keys after remapping
+                    if (!escritos.Add(canonicalName))
+                    {
+                        logger.LogWarning("MapeoInteligente: campo duplicado omitido '{Original}' -> '{Canonical}'",
+                            prop.Name, canonicalName);
+                        continue;
+                    }
+
+                    if (canonicalName != prop.Name)
+                        logger.LogInformation("MapeoInteligente: '{Original}' -> '{Canonical}'", prop.Name, canonicalName);
+
+                    writer.WritePropertyName(canonicalName);
+                    prop.Value.WriteTo(writer);
+                }
+
+                writer.WriteEndObject();
+                writer.Flush();
+                return Encoding.UTF8.GetString(ms.ToArray());
+            }
+            catch (JsonException)
+            {
+                // If parse fails, return as-is; other sanitizers will handle it
+                return json;
+            }
+        }
+
+        private static string EscapeJsonString(string s) =>
+            s.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\n", "\\n").Replace("\r", "\\r");
 
         // Robust JSON cleanup: strips markdown fences, extracts { ... }, patches truncated JSON
         private static string LimpiarJson(string raw)

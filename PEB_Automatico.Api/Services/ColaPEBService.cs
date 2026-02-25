@@ -52,16 +52,23 @@ namespace PEB_Automatico.Api.Services
                     var ollamaUrl    = _configuration["Ollama:Url"] ?? "http://localhost:11434/v1/chat/completions";
                     var systemPrompt = await BuildSystemPromptAsync(request.TipoProyecto);
 
+                    var userContent =
+                        "INSTRUCCION CRITICA: Analiza el EIR dentro de <eir_document> y genera un PEB en espanol.\n"
+                        + "Tu respuesta DEBE seguir EXACTAMENTE el esquema del system prompt.\n"
+                        + "PROHIBIDO copiar la estructura del EIR. El JSON DEBE comenzar con: {\"proyecto\": ...\n\n"
+                        + "<eir_document>\n" + request.TextoEIR + "\n</eir_document>\n\n"
+                        + "Genera ahora el PEB completo. Primera clave obligatoria: \"proyecto\". Empieza con {\"proyecto\":";
+
                     var requestBody = new
                     {
                         model    = request.ModeloIA,
                         messages = new[]
                         {
                             new { role = "system", content = systemPrompt },
-                            new { role = "user",   content = request.TextoEIR }
+                            new { role = "user",   content = userContent }
                         },
-                        response_format = new { type = "json_object" },
-                        temperature     = 0.0
+                        format      = "json",
+                        temperature = 0.0
                     };
 
                     await _hub.Clients.Group(jobId).SendAsync("progreso",
